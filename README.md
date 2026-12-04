@@ -1,17 +1,49 @@
 # Stay Alive
 
-A tiny macOS app that keeps your screen awake. Click the big power button: green means the
-screen stays on, grey means your Mac sleeps as usual.
+A small macOS and Windows app that keeps your screen awake. Click the power button to
+turn it green and keep the display on. Grey restores normal idle sleep.
 
 Handy for long video calls, presentations, downloads or anything else where the screen
-shouldn't dim or lock while you're not touching the keyboard.
+should stay on while you're away from the keyboard.
 
-## Requirements
+## Windows 11 (x64)
+
+Run `StayAlive.exe` as a standard user. The portable executable starts with both the
+power button and **Move and click the mouse when idle** off. Turning the power button
+on requests that Windows keep the display and computer awake. This uses no polling timer.
+Manual sleep, screen savers, and organizational lock policies still apply.
+
+The optional checkbox enables a one-minute timer while the power button is on. After
+50 seconds of inactivity it moves the pointer one pixel and back, then clicks the primary
+mouse button at that spot. Park the pointer somewhere harmless. It skips recent activity,
+held mouse buttons or modifiers, the app's window, the taskbar, menus, presentation mode,
+and a locked session. Windows can block simulated input in elevated applications.
+
+Close the window to keep the app in the notification area. Click its icon to reopen it,
+or right-click for **Open**, **Turn on/off**, and **Quit**. Windows may place the icon
+under the taskbar's hidden-icons arrow. Launching the executable again also reopens
+the existing window. Quit releases the power request and exits.
+
+### Build on Windows
+
+Install the Visual Studio C++ Build Tools with the **Desktop development with C++**
+workload, x64 MSVC tools, and a Windows SDK. From PowerShell at the repository root run:
+
+```powershell
+.\windows\build.ps1
+.\build\StayAlive.exe
+```
+
+The build produces a standalone x64 release executable with the C++ runtime linked
+statically. You can copy it to another Windows 11 x64 PC. To uninstall, quit it and
+delete the executable.
+
+## macOS requirements
 
 - macOS 13 (Ventura) or later
 - Swift compiler: Xcode or the Command Line Tools (`xcode-select --install`)
 
-## Installation
+## macOS installation
 
 ```sh
 git clone https://github.com/Galina-Blokh/stay_alive.git
@@ -26,7 +58,7 @@ Open it from Finder (`~/Applications`), Spotlight or Launchpad. To keep it handy
 its Dock icon while it runs and choose **Options → Keep in Dock**. Re-running `build.sh` updates
 the app in place, so the Dock pin keeps working.
 
-## Usage
+## macOS usage
 
 | Button | Status text | What happens |
 |---|---|---|
@@ -45,7 +77,7 @@ the app in place, so the Dock pin keeps working.
 - Quitting the app (**⌘Q**) always turns it off, so your Mac goes back to normal sleep.
 - It does **not** stop sleep when you close the lid, and it doesn't block a manual lock or sleep.
 
-## How it works
+## How it works on macOS
 
 While it's on, the app holds a macOS power assertion of type
 `PreventUserIdleDisplaySleep` (IOKit), the same mechanism video players use. Turning it off or
@@ -100,7 +132,7 @@ opens the main Applications folder; press ⌘⇧G and paste `~/Applications/Stay
 The first build asks to let `codesign` use the key; choose **Always Allow**. From then on
 rebuilds keep the permission.
 
-## Uninstall
+## Uninstall on macOS
 
 Quit the app and delete `~/Applications/Stay Alive.app`.
 
