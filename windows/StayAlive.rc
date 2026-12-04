@@ -1,0 +1,15 @@
+#include <windows.h>
+#include "resource.h"
+
+1 RT_MANIFEST "StayAlive.manifest"
+IDI_ON ICON "on.ico"
+IDI_OFF ICON "off.ico"
+
+IDD_MAIN DIALOGEX 0, 0, 60, 60
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_SYSMENU
+EXSTYLE WS_EX_APPWINDOW
+CLASS "StayAlive.Windows.Main"
+FONT 9, "Segoe UI"
+BEGIN
+    CONTROL "Turn on", IDC_POWER, "Button", BS_OWNERDRAW | WS_TABSTOP, 0, 0, 60, 60
+END
