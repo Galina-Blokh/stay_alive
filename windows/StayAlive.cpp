@@ -38,7 +38,10 @@ void updateTray(HWND window) {
     icon.uCallbackMessage = trayMessage;
     icon.hIcon = powerIcon(awake, GetSystemMetricsForDpi(SM_CXSMICON, GetDpiForWindow(window)));
     wcscpy_s(icon.szTip, awake ? L"Stay Alive - screen stays on" : L"Stay Alive - off");
-    if (trayInstalled && Shell_NotifyIconW(NIM_MODIFY, &icon)) return;
+    if (Shell_NotifyIconW(NIM_MODIFY, &icon)) {
+        trayInstalled = true;
+        return;
+    }
     trayInstalled = Shell_NotifyIconW(NIM_ADD, &icon) != FALSE;
     if (trayInstalled) {
         icon.uVersion = NOTIFYICON_VERSION_4;
@@ -190,7 +193,7 @@ bool canClickWindow(HWND target) {
     fileName = fileName ? fileName + 1 : path;
     const wchar_t* shellProcesses[] = {
         L"StartMenuExperienceHost.exe", L"SearchHost.exe", L"ShellExperienceHost.exe",
-        L"ShellHost.exe", L"LockApp.exe"
+        L"ShellHost.exe", L"Widgets.exe", L"WidgetsBoard.exe", L"LockApp.exe"
     };
     for (auto name : shellProcesses) if (_wcsicmp(fileName, name) == 0) return false;
     return true;

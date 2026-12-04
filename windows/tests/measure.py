@@ -5,6 +5,7 @@ from ctypes import wintypes as w
 import json
 from pathlib import Path
 import subprocess
+import sys
 import time
 import uuid
 
@@ -70,7 +71,8 @@ def execution_state():
 def measure(exe):
     if find("StayAlive.Windows.Main", None):
         raise RuntimeError("Quit the existing Stay Alive before running this test.")
-    user.SetProcessDpiAwarenessContext(c.c_void_p(-4))
+    if not user.SetThreadDpiAwarenessContext(c.c_void_p(-4)):
+        raise c.WinError(c.get_last_error())
     # A no-activate native button is a harmless target for real mouse messages.
     target = create(0x08000080, "BUTTON", "Stay Alive click test", 0x80000000,
                     0, 0, 160, 54, None, None, module(None), None)
@@ -153,7 +155,9 @@ def measure(exe):
                         position(target, -1, point.x - 80, point.y - 27, 160, 54, 0x0050)
                 if time.monotonic() - started >= 60:
                     peak_private = max(peak_private, app_process.memory_info().private)
-                time.sleep(0.05)
+                # Wake immediately for hook callbacks and window messages. The timeout
+                # is only for sampling the app when the desktop is quiet.
+                user.MsgWaitForMultipleObjectsEx(0, None, 50, 0x04ff, 0x0004)
             end_cpu = app_process.cpu_times()
             cpu_seconds = end_cpu.user + end_cpu.system - cpu.user - cpu.system
             elapsed = time.monotonic() - started
@@ -168,8 +172,12 @@ def measure(exe):
         send(app, 0x0111, 1003, 0)
         send(button, 0x00f5, 0, 0)
         results["system_flags_after_off"] = execution_state()
+        results["power_transition"] = ("verified" if not (results["system_flags_before"] & 3)
+                                       and not (results["system_flags_after_off"] & 3)
+                                       else "inconclusive: aggregate power flags include another request")
         results["display_events"] = display
         results["delivered"] = delivered
+        results["idle_click"] = "observed" if delivered else "not observed during this sample"
     finally:
         if process and process.poll() is None:
             # Use the same command as the tray's Quit menu item.
@@ -191,7 +199,11 @@ def measure(exe):
         assert sample["one_core_percent"] < 0.1
         assert 0 < sample["peak_private_bytes_after_settle"] < 15 * 1024**2
     assert not results["samples"][0]["tagged_clicks_received"] and not results["samples"][0]["guarded_events"]
+    if not results["system_flags_before"] & 3:
+        assert not results["system_flags_after_off"] & 3, "Power flags remained set after switching off"
 
 
 if __name__ == "__main__":
+    if not __debug__:
+        sys.exit("Run without -O so all acceptance checks are enabled.")
     measure(Path(__file__).resolve().parents[2] / "build" / "StayAlive.exe")
