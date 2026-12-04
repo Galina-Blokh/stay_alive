@@ -12,11 +12,12 @@ constexpr wchar_t windowClass[] = L"StayAlive.Windows.Main";
 constexpr UINT trayMessage = WM_APP + 1;
 constexpr UINT reopenMessage = WM_APP + 2;
 constexpr UINT_PTR mouseTimer = 1;
-enum TrayCommand { openWindow = 10, togglePower, quitApp };
+enum TrayCommand { openWindow = 10, quitApp = 12 };
 
 HINSTANCE instance;
 bool awake = false;
 bool trayInstalled = false;
+bool trayVersion4 = false;
 UINT taskbarCreated;
 
 HICON powerIcon(bool on, int size) {
@@ -36,7 +37,7 @@ void updateTray(HWND window) {
     trayInstalled = Shell_NotifyIconW(NIM_ADD, &icon) != FALSE;
     if (trayInstalled) {
         icon.uVersion = NOTIFYICON_VERSION_4;
-        Shell_NotifyIconW(NIM_SETVERSION, &icon);
+        trayVersion4 = Shell_NotifyIconW(NIM_SETVERSION, &icon) != FALSE;
     } else if (!IsWindowVisible(window)) {
         ShowWindow(window, SW_SHOWNORMAL);
     }
@@ -164,7 +165,11 @@ void simulateActivity(HWND window) {
     if (!MonitorFromPoint(neighbor, MONITOR_DEFAULTTONULL)) return;
 
     INPUT events[4]{};
-    for (auto& event : events) event.type = INPUT_MOUSE;
+    for (auto& event : events) {
+        event.type = INPUT_MOUSE;
+        // Identify our events so the live test can confine them to its click recorder.
+        event.mi.dwExtraInfo = 0x53544159; // "STAY"
+    }
     for (int i = 0; i < 2; ++i) {
         events[i].mi.dx = absolutePixel(i == 0 ? neighbor.x : cursor.x, left, width);
         events[i].mi.dy = absolutePixel(cursor.y, top, height);
@@ -190,7 +195,7 @@ void trayMenu(HWND window, POINT point) {
     HMENU menu = CreatePopupMenu();
     if (!menu) return;
     AppendMenuW(menu, MF_STRING, openWindow, L"Open");
-    AppendMenuW(menu, MF_STRING, togglePower, awake ? L"Turn off" : L"Turn on");
+    AppendMenuW(menu, MF_STRING, IDC_POWER, awake ? L"Turn off" : L"Turn on");
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, quitApp, L"Quit");
     if (point.x == -1 && point.y == -1) GetCursorPos(&point);
@@ -199,14 +204,12 @@ void trayMenu(HWND window, POINT point) {
                                       point.x, point.y, 0, window, nullptr);
     DestroyMenu(menu);
     PostMessageW(window, WM_NULL, 0, 0);
-    if (choice == openWindow) showWindow(window);
-    if (choice == togglePower) toggle(window);
-    if (choice == quitApp) DestroyWindow(window);
+    if (choice) SendMessageW(window, WM_COMMAND, MAKEWPARAM(choice, 0), 0);
 }
 
 INT_PTR CALLBACK dialogProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam) {
     if (msg == taskbarCreated && taskbarCreated != 0) {
-        trayInstalled = false;
+        // DPI changes can also broadcast this message while the icon still exists.
         updateTray(window);
         return TRUE;
     }
@@ -222,6 +225,8 @@ INT_PTR CALLBACK dialogProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
         return FALSE; // Let the dialog manager scale the controls.
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
+        case openWindow: showWindow(window); return TRUE;
+        case quitApp: DestroyWindow(window); return TRUE;
         case IDC_POWER: toggle(window); return TRUE;
         case IDC_MOUSE: updateMouseTimer(window); return TRUE;
         case IDCANCEL: SendMessageW(window, WM_CLOSE, 0, 0); return TRUE;
@@ -232,8 +237,11 @@ INT_PTR CALLBACK dialogProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
         return TRUE;
     case trayMessage:
         switch (LOWORD(lParam)) {
-        case NIN_SELECT: case NIN_KEYSELECT: showWindow(window); break;
+        case WM_LBUTTONUP: case NIN_SELECT: case NIN_KEYSELECT: showWindow(window); break;
         case WM_CONTEXTMENU: trayMenu(window, {GET_X_LPARAM(wParam), GET_Y_LPARAM(wParam)}); break;
+        case WM_RBUTTONUP:
+            if (!trayVersion4) trayMenu(window, {-1, -1});
+            break;
         }
         return TRUE;
     case reopenMessage: showWindow(window); return TRUE;

@@ -38,6 +38,12 @@ The build produces a standalone x64 release executable with the C++ runtime link
 statically. You can copy it to another Windows 11 x64 PC. To uninstall, quit it and
 delete the executable.
 
+To measure the release build, quit any running copy and run
+`python windows/tests/measure.py` from an interactive Windows desktop with Python 3
+and `psutil` installed. It samples CPU time and private memory in the tray for five
+minutes per mouse mode. The test provides a click target and filters Stay Alive's
+tagged mouse events outside it. The report includes the number of clicks received.
+
 ## macOS requirements
 
 - macOS 13 (Ventura) or later
