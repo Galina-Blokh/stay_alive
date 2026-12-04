@@ -8,7 +8,7 @@ green and keep the display on. Click again to restore normal idle sleep.
 delivery and backlog charts, every pull request and workflow run, architecture,
 release tests, contributor credits, lessons, and the itemized AI cost ledger.
 
-[Open the library copy in Claude Artifacts](https://claude.ai/artifact/E4KKmTAtDsNcLASZHvcT3A) with a Claude account that has access.
+[Open the read-only report in Claude Artifacts](https://claude.ai/artifact/E4KKmTAtDsNcLASZHvcT3A).
 
 [Windows setup and usage](#windows-11-x64) · [macOS setup and usage](#macos-requirements) · [Folder structure](#folder-structure) · [Architecture](#architecture) · [Build report](docs/build-report.md)
 
