@@ -122,16 +122,18 @@ def measure(exe):
         if owner.value != process.pid:
             raise RuntimeError("Could not find the test instance.")
         button = child(app, 1001)
-        checkbox = child(app, 1003)
-        assert button and checkbox and send(checkbox, 0x00f0, 0, 0) == 0  # BM_GETCHECK
+        assert button
+        frame, face = w.RECT(), w.RECT()
+        assert user.GetWindowRect(app, c.byref(frame)) and user.GetWindowRect(button, c.byref(face))
+        assert (face.left, face.top, face.right, face.bottom) == (frame.left, frame.top, frame.right, frame.bottom)
+        results["window_pixels"] = [frame.right - frame.left, frame.bottom - frame.top]
         send(button, 0x00f5, 0, 0)  # BM_CLICK
         send(app, 0x0010, 0, 0)  # Close to tray
         assert not user.IsWindowVisible(app)
         app_process = psutil.Process(process.pid)
         for optional in (False, True):
             if optional:
-                send(checkbox, 0x00f5, 0, 0)
-                assert send(checkbox, 0x00f0, 0, 0) == 1
+                send(app, 0x0111, 1003, 0)  # The checked mouse-activity menu item.
             state = execution_state()
             assert state & 3 == 3, f"Missing display/system request, flags={state}"
             cpu = app_process.cpu_times()
@@ -163,7 +165,7 @@ def measure(exe):
                       "tagged_clicks_received": len(delivered), "guarded_events": discarded}
             results.setdefault("samples", []).append(sample)
             print(json.dumps(sample), flush=True)
-        send(checkbox, 0x00f5, 0, 0)
+        send(app, 0x0111, 1003, 0)
         send(button, 0x00f5, 0, 0)
         results["system_flags_after_off"] = execution_state()
         results["display_events"] = display

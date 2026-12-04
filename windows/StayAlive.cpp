@@ -2,7 +2,9 @@
 #define NOMINMAX
 #include <windows.h>
 #include <windowsx.h>
+#include <commctrl.h>
 #include <shellapi.h>
+#include <shellscalingapi.h>
 #include <wtsapi32.h>
 #include <cwchar>
 #include "resource.h"
@@ -12,10 +14,13 @@ constexpr wchar_t windowClass[] = L"StayAlive.Windows.Main";
 constexpr UINT trayMessage = WM_APP + 1;
 constexpr UINT reopenMessage = WM_APP + 2;
 constexpr UINT_PTR mouseTimer = 1;
-enum TrayCommand { openWindow = 10, quitApp = 12 };
+enum TrayCommand { openWindow = 10, hideWindow = 11, quitApp = 12 };
 
 HINSTANCE instance;
 bool awake = false;
+bool mouseRequested = false;
+const wchar_t* lastNotice = nullptr;
+HMONITOR sizedMonitor = nullptr;
 bool trayInstalled = false;
 bool trayVersion4 = false;
 UINT taskbarCreated;
@@ -43,24 +48,85 @@ void updateTray(HWND window) {
     }
 }
 
-void refreshButton(HWND window, UINT dpi) {
-    SendDlgItemMessageW(window, IDC_POWER, BM_SETIMAGE, IMAGE_ICON,
-                        reinterpret_cast<LPARAM>(powerIcon(awake, MulDiv(80, dpi, 96))));
+void refreshButton(HWND window) {
     SetDlgItemTextW(window, IDC_POWER, awake ? L"Turn off" : L"Turn on");
-    SetDlgItemTextW(window, IDC_STATUS, awake ? L"Screen stays on" : L"Off - normal sleep");
+    InvalidateRect(GetDlgItem(window, IDC_POWER), nullptr, FALSE);
 }
 
-bool mouseEnabled(HWND window) {
-    return awake && IsDlgButtonChecked(window, IDC_MOUSE) == BST_CHECKED;
+void sizeToMonitor(HWND window, HMONITOR monitor, const RECT* suggested = nullptr) {
+    if (!monitor) return;
+    sizedMonitor = monitor;
+    UINT x = 0, y = 0;
+    if (FAILED(GetDpiForMonitor(monitor, MDT_RAW_DPI, &x, &y)) || !x || !y) {
+        x = y = GetDpiForWindow(window);
+    }
+    // 30 mm per side. Use the reported pixel density independently of UI scaling.
+    const int width = MulDiv(x, 300, 254), height = MulDiv(y, 300, 254);
+    SetWindowPos(window, nullptr, suggested ? suggested->left : 0, suggested ? suggested->top : 0,
+                 width, height, SWP_NOZORDER | SWP_NOACTIVATE | (suggested ? 0 : SWP_NOMOVE));
+}
+
+void drawPower(const DRAWITEMSTRUCT& item) {
+    const RECT r = item.rcItem;
+    const HDC dc = item.hDC;
+    COLORREF color = awake ? RGB(29, 136, 66) : RGB(80, 87, 92);
+    if (item.itemState & ODS_SELECTED) color = awake ? RGB(24, 108, 53) : RGB(62, 68, 73);
+    SetDCBrushColor(dc, color);
+    FillRect(dc, &r, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
+    const int width = r.right - r.left, height = r.bottom - r.top;
+    const int size = (width < height ? width : height);
+    const int cx = width / 2, cy = height / 2, radius = size * 29 / 100;
+    HPEN pen = CreatePen(PS_SOLID, size / 14 + 1, RGB(255, 255, 255));
+    HGDIOBJ old = SelectObject(dc, pen);
+    Arc(dc, cx - radius, cy - radius, cx + radius, cy + radius,
+        cx - radius / 2, cy - radius, cx + radius / 2, cy - radius);
+    MoveToEx(dc, cx, cy - radius - size / 14, nullptr);
+    LineTo(dc, cx, cy);
+    SelectObject(dc, old);
+    DeleteObject(pen);
+    if ((item.itemState & (ODS_FOCUS | ODS_NOFOCUSRECT)) == ODS_FOCUS) {
+        RECT focus = r;
+        InflateRect(&focus, -3, -3);
+        DrawFocusRect(dc, &focus);
+    }
+}
+
+LRESULT CALLBACK buttonProc(HWND button, UINT msg, WPARAM wp, LPARAM lp, UINT_PTR, DWORD_PTR) {
+    static POINT down{};
+    if (msg == WM_LBUTTONDOWN) GetCursorPos(&down);
+    if (msg == WM_MOUSEMOVE && (wp & MK_LBUTTON) && GetCapture() == button) {
+        POINT p;
+        if (GetCursorPos(&p) &&
+            (abs(p.x - down.x) >= GetSystemMetrics(SM_CXDRAG) ||
+             abs(p.y - down.y) >= GetSystemMetrics(SM_CYDRAG))) {
+            SendMessageW(button, WM_CANCELMODE, 0, 0);
+            SendMessageW(GetParent(button), WM_NCLBUTTONDOWN, HTCAPTION, MAKELPARAM(p.x, p.y));
+            return 0;
+        }
+    }
+    return DefSubclassProc(button, msg, wp, lp);
+}
+
+void reportNotice(HWND window, const wchar_t* message) {
+    if (lastNotice && wcscmp(lastNotice, message) == 0) return;
+    lastNotice = message;
+    NOTIFYICONDATAW info{sizeof(info)};
+    info.hWnd = window;
+    info.uID = 1;
+    info.uFlags = NIF_INFO;
+    info.dwInfoFlags = NIIF_INFO;
+    wcscpy_s(info.szInfoTitle, L"Stay Alive");
+    wcscpy_s(info.szInfo, message);
+    Shell_NotifyIconW(NIM_MODIFY, &info);
 }
 
 void updateMouseTimer(HWND window) {
-    SetDlgItemTextW(window, IDC_NOTICE, L"");
-    if (!mouseEnabled(window)) {
+    lastNotice = nullptr;
+    if (!awake || !mouseRequested) {
         KillTimer(window, mouseTimer);
     } else if (!SetTimer(window, mouseTimer, 60000, nullptr)) {
-        CheckDlgButton(window, IDC_MOUSE, BST_UNCHECKED);
-        SetDlgItemTextW(window, IDC_NOTICE, L"Windows could not start mouse activity.");
+        mouseRequested = false;
+        reportNotice(window, L"Windows could not start mouse activity.");
     }
 }
 
@@ -68,13 +134,13 @@ void toggle(HWND window) {
     const EXECUTION_STATE flags = awake ? ES_CONTINUOUS :
         ES_CONTINUOUS | ES_DISPLAY_REQUIRED | ES_SYSTEM_REQUIRED;
     if (!SetThreadExecutionState(flags)) {
-        SetDlgItemTextW(window, IDC_NOTICE, L"Windows could not change the power request.");
+        reportNotice(window, L"Windows could not change the power request.");
         ShowWindow(window, SW_RESTORE);
         return;
     }
     awake = !awake;
     updateMouseTimer(window);
-    refreshButton(window, GetDpiForWindow(window));
+    refreshButton(window);
     updateTray(window);
 }
 
@@ -145,7 +211,7 @@ LONG absolutePixel(int pixel, int origin, int extent) {
 }
 
 void simulateActivity(HWND window) {
-    if (!mouseEnabled(window) || !idleForMouse() || !activeDesktop()) return;
+    if (!awake || !mouseRequested || !idleForMouse() || !activeDesktop()) return;
     QUERY_USER_NOTIFICATION_STATE state{};
     BOOL saver = FALSE;
     GUITHREADINFO gui{sizeof(gui)};
@@ -182,8 +248,8 @@ void simulateActivity(HWND window) {
     if (!GetCursorPos(&current) || current.x != cursor.x || current.y != cursor.y || !idleForMouse()) return;
     const UINT sent = SendInput(ARRAYSIZE(events), events, sizeof(INPUT));
     if (sent == 3) SendInput(1, &events[3], sizeof(INPUT));
-    SetDlgItemTextW(window, IDC_NOTICE, sent == ARRAYSIZE(events) ? L"" :
-                    L"Windows blocked mouse activity. Screen stays on.");
+    if (sent == ARRAYSIZE(events)) lastNotice = nullptr;
+    else reportNotice(window, L"Windows blocked mouse activity. Screen stays on.");
 }
 
 void showWindow(HWND window) {
@@ -194,8 +260,13 @@ void showWindow(HWND window) {
 void trayMenu(HWND window, POINT point) {
     HMENU menu = CreatePopupMenu();
     if (!menu) return;
+    const bool visible = IsWindowVisible(window) && !IsIconic(window);
     AppendMenuW(menu, MF_STRING, openWindow, L"Open");
+    if (visible) AppendMenuW(menu, MF_STRING, hideWindow, L"Hide to tray");
     AppendMenuW(menu, MF_STRING, IDC_POWER, awake ? L"Turn off" : L"Turn on");
+    AppendMenuW(menu, MF_STRING | (mouseRequested ? MF_CHECKED : 0),
+                IDC_MOUSE, L"Move and click the mouse when idle");
+    if (lastNotice) AppendMenuW(menu, MF_DISABLED, 0, lastNotice);
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, quitApp, L"Quit");
     if (point.x == -1 && point.y == -1) GetCursorPos(&point);
@@ -215,20 +286,53 @@ INT_PTR CALLBACK dialogProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
     }
     switch (msg) {
     case WM_INITDIALOG:
+        SetWindowTextW(window, L"Stay Alive");
+        SetDialogDpiChangeBehavior(window, DDC_DISABLE_ALL, DDC_DISABLE_ALL);
         SendMessageW(window, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(powerIcon(true, 48)));
         SendMessageW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(powerIcon(true, 16)));
-        refreshButton(window, GetDpiForWindow(window));
+        SetWindowSubclass(GetDlgItem(window, IDC_POWER), buttonProc, 1, 0);
+        sizeToMonitor(window, MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST));
+        refreshButton(window);
         updateTray(window);
         return TRUE;
-    case WM_DPICHANGED:
-        refreshButton(window, HIWORD(wParam));
-        return FALSE; // Let the dialog manager scale the controls.
+    case WM_SIZE: {
+        HWND button = GetDlgItem(window, IDC_POWER);
+        if (button) MoveWindow(button, 0, 0, LOWORD(lParam), HIWORD(lParam), TRUE);
+        return TRUE;
+    }
+    case WM_WINDOWPOSCHANGED: {
+        HMONITOR monitor = MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST);
+        if (sizedMonitor && monitor != sizedMonitor) sizeToMonitor(window, monitor);
+        return FALSE; // Default processing delivers WM_SIZE.
+    }
+    case WM_DPICHANGED: {
+        const RECT* proposed = reinterpret_cast<RECT*>(lParam);
+        sizeToMonitor(window, MonitorFromRect(proposed, MONITOR_DEFAULTTONEAREST), proposed);
+        return TRUE;
+    }
+    case WM_DRAWITEM:
+        if (wParam == IDC_POWER) {
+            drawPower(*reinterpret_cast<DRAWITEMSTRUCT*>(lParam));
+            return TRUE;
+        }
+        break;
+    case WM_CONTEXTMENU: {
+        POINT p{GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+        if (p.x == -1 && p.y == -1) {
+            RECT r;
+            GetWindowRect(window, &r);
+            p = {(r.left + r.right) / 2, (r.top + r.bottom) / 2};
+        }
+        trayMenu(window, p);
+        return TRUE;
+    }
     case WM_COMMAND:
         switch (LOWORD(wParam)) {
         case openWindow: showWindow(window); return TRUE;
+        case hideWindow: SendMessageW(window, WM_CLOSE, 0, 0); return TRUE;
         case quitApp: DestroyWindow(window); return TRUE;
-        case IDC_POWER: toggle(window); return TRUE;
-        case IDC_MOUSE: updateMouseTimer(window); return TRUE;
+        case IDOK: case IDC_POWER: toggle(window); return TRUE;
+        case IDC_MOUSE: mouseRequested = !mouseRequested; updateMouseTimer(window); return TRUE;
         case IDCANCEL: SendMessageW(window, WM_CLOSE, 0, 0); return TRUE;
         }
         break;

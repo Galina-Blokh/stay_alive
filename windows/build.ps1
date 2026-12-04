@@ -23,7 +23,7 @@ try {
     $exe = Join-Path $outputDir 'StayAlive.exe'
     & rc.exe /nologo /fo $resource StayAlive.rc
     if ($LASTEXITCODE) { throw 'Resource compilation failed.' }
-    & cl.exe /nologo /std:c++17 /O1 /MT /W4 /WX /utf-8 /DUNICODE /D_UNICODE "/Fo$object" "/Fe$exe" StayAlive.cpp $resource /link /SUBSYSTEM:WINDOWS /MACHINE:X64 /MANIFEST:NO /INCREMENTAL:NO /OPT:REF /OPT:ICF user32.lib shell32.lib wtsapi32.lib
+    & cl.exe /nologo /std:c++17 /O1 /MT /W4 /WX /utf-8 /DUNICODE /D_UNICODE "/Fo$object" "/Fe$exe" StayAlive.cpp $resource /link /SUBSYSTEM:WINDOWS /MACHINE:X64 /MANIFEST:NO /INCREMENTAL:NO /OPT:REF /OPT:ICF user32.lib gdi32.lib comctl32.lib shcore.lib shell32.lib wtsapi32.lib
     if ($LASTEXITCODE) { throw 'Windows build failed. Use an x64 toolchain.' }
     Write-Output $exe
 } finally {

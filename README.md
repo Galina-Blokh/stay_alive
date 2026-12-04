@@ -8,19 +8,22 @@ should stay on while you're away from the keyboard.
 
 ## Windows 11 (x64)
 
-Run `StayAlive.exe` as a standard user. The portable executable starts with both the
-power button and **Move and click the mouse when idle** off. Turning the power button
-on requests that Windows keep the display and computer awake. This uses no polling timer.
+Run `StayAlive.exe` as a standard user. The whole window is one power button, about
+3 cm × 3 cm on displays that report their physical pixel density. Click anywhere on
+the grey face to turn it green and keep the display and computer awake. Click again
+to switch it off. Drag the face to move it. The default mode uses no polling timer.
 Manual sleep, screen savers, and organizational lock policies still apply.
 
-The optional checkbox enables a one-minute timer while the power button is on. After
+Right-click the button or tray icon for **Move and click the mouse when idle**.
+This option starts unchecked and enables a one-minute timer while the power button is on. After
 50 seconds of inactivity it moves the pointer one pixel and back, then clicks the primary
 mouse button at that spot. Park the pointer somewhere harmless. It skips recent activity,
 held mouse buttons or modifiers, the app's window, the taskbar, menus, presentation mode,
 and a locked session. Windows can block simulated input in elevated applications.
 
-Close the window to keep the app in the notification area. Click its icon to reopen it,
-or right-click for **Open**, **Turn on/off**, and **Quit**. Windows may place the icon
+Choose **Hide to tray**, press Escape, or close with Alt+F4 to keep the app in the
+notification area. Click its icon to reopen it, or right-click for **Open**,
+**Turn on/off**, and **Quit**. Windows may place the icon
 under the taskbar's hidden-icons arrow. Launching the executable again also reopens
 the existing window. Quit releases the power request and exits.
 
