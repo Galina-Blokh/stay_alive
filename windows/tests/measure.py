@@ -29,7 +29,8 @@ def api(dll, name, result, *arguments):
 find = api(user, "FindWindowW", w.HWND, w.LPCWSTR, w.LPCWSTR)
 child = api(user, "GetDlgItem", w.HWND, w.HWND, c.c_int)
 send = api(user, "SendMessageW", long_ptr, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
-point_window = api(user, "WindowFromPoint", w.HWND, w.POINT)
+point_window = api(user, "WindowFromPhysicalPoint", w.HWND, w.POINT)
+cursor_position = api(user, "GetPhysicalCursorPos", w.BOOL, c.POINTER(w.POINT))
 extra = api(user, "GetMessageExtraInfo", long_ptr)
 old_proc = api(user, "CallWindowProcW", long_ptr, long_ptr, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
 subclass = api(user, "SetWindowLongPtrW", long_ptr, w.HWND, c.c_int, long_ptr)
@@ -87,7 +88,7 @@ def measure(exe):
     def recorder(hwnd, message, wp, lp):
         if message in (0x0202, 0x0205) and extra() == marker:
             p = w.POINT()
-            user.GetCursorPos(c.byref(p))
+            cursor_position(c.byref(p))
             delivered.append((round(time.monotonic(), 2), p.x, p.y))
         if message == 0x0218 and wp == 0x8013:  # PBT_POWERSETTINGCHANGE
             display.append((round(time.monotonic(), 2), c.c_ubyte.from_address(lp + 20).value))
@@ -129,7 +130,7 @@ def measure(exe):
         assert user.GetWindowRect(app, c.byref(frame)) and user.GetWindowRect(button, c.byref(face))
         assert (face.left, face.top, face.right, face.bottom) == (frame.left, frame.top, frame.right, frame.bottom)
         results["window_pixels"] = [frame.right - frame.left, frame.bottom - frame.top]
-        send(button, 0x00f5, 0, 0)  # BM_CLICK
+        send(app, 0x0111, 1001, 0)  # WM_COMMAND from the power control or tray.
         send(app, 0x0010, 0, 0)  # Close to tray
         assert not user.IsWindowVisible(app)
         app_process = psutil.Process(process.pid)
@@ -151,7 +152,7 @@ def measure(exe):
                 longest_idle = max(longest_idle, idle)
                 if optional and idle > 30:
                     point = w.POINT()
-                    if user.GetCursorPos(c.byref(point)) and point_window(point) != target:
+                    if cursor_position(c.byref(point)) and point_window(point) != target:
                         position(target, -1, point.x - 80, point.y - 27, 160, 54, 0x0050)
                 if time.monotonic() - started >= 60:
                     peak_private = max(peak_private, app_process.memory_info().private)
@@ -170,7 +171,7 @@ def measure(exe):
             results.setdefault("samples", []).append(sample)
             print(json.dumps(sample), flush=True)
         send(app, 0x0111, 1003, 0)
-        send(button, 0x00f5, 0, 0)
+        send(app, 0x0111, 1001, 0)  # A hidden dialog's button ignores BM_CLICK.
         results["system_flags_after_off"] = execution_state()
         results["power_transition"] = ("verified" if not (results["system_flags_before"] & 3)
                                        and not (results["system_flags_after_off"] & 3)
@@ -199,6 +200,8 @@ def measure(exe):
         assert sample["one_core_percent"] < 0.1
         assert 0 < sample["peak_private_bytes_after_settle"] < 15 * 1024**2
     assert not results["samples"][0]["tagged_clicks_received"] and not results["samples"][0]["guarded_events"]
+    if discarded:
+        assert delivered, "The guard saw input but no click reached the test target"
     if not results["system_flags_before"] & 3:
         assert not results["system_flags_after_off"] & 3, "Power flags remained set after switching off"
 
