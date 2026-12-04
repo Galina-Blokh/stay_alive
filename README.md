@@ -8,7 +8,7 @@ green and keep the display on. Click again to restore normal idle sleep.
 delivery and backlog charts, every pull request and workflow run, architecture,
 release tests, contributor credits, lessons, and the itemized AI cost ledger.
 
-[Explore the 11 plots](https://galina-blokh.github.io/stay_alive/#plots) · [Read the findings](https://galina-blokh.github.io/stay_alive/#insights) · [Open the read-only report in Claude Artifacts](https://claude.ai/artifact/E4KKmTAtDsNcLASZHvcT3A)
+[View live PR activity](https://galina-blokh.github.io/stay_alive/#live-pr-activity) · [Explore the 11 release plots](https://galina-blokh.github.io/stay_alive/#plots) · [Read the findings](https://galina-blokh.github.io/stay_alive/#insights) · [Open the read-only report in Claude Artifacts](https://claude.ai/artifact/E4KKmTAtDsNcLASZHvcT3A)
 
 [Windows setup and usage](#windows-11-x64) · [macOS setup and usage](#macos-requirements) · [Folder structure](#folder-structure) · [Architecture](#architecture) · [Build report](docs/build-report.md)
 
@@ -151,6 +151,12 @@ rebuilds keep the permission.
 
 Quit the app and delete `~/Applications/Stay Alive.app`.
 
+## How the report updates
+
+Opening or reopening a pull request, pushing more commits to it, editing it, changing its draft status, or closing or merging it triggers a GitHub Actions deployment. The same report URL shows the new numbers after the deployment finishes. The live section counts all open, merged, and closed-without-merge PRs, plots cumulative merges, compares the 12 newest PRs by change size, time to merge, files, and commits, and lists the 25 most recently updated PRs. Each publication links to its workflow run. [Live PR activity](https://galina-blokh.github.io/stay_alive/#live-pr-activity) · [Publication history](https://github.com/Galina-Blokh/stay_alive/actions/workflows/project-report.yml)
+
+The release plots, benchmark measurements, and model usage ledger retain their dated cutoffs. Each deployment also creates a self-contained edition with embedded graphics. The Claude Artifact cover links to the live report. [Latest self-contained edition](https://galina-blokh.github.io/stay_alive/claude-report.html)
+
 ## Folder structure
 
 ```text
@@ -159,6 +165,8 @@ stay_alive/
 ├── StayAlive.swift               macOS app, power assertion, and idle mouse handling
 ├── build.sh                      Builds, signs, and installs the macOS app
 ├── make_icon.swift               Draws the macOS app icon
+├── .github/workflows/project-report.yml    Builds and publishes the live report
+├── scripts/                      Fetches PR data, renders charts, and bundles the report
 ├── docs/
 │   ├── build-report.md           Build history, design decisions, and verification results
 │   ├── delivery.json             Public GitHub records behind the retrospective
