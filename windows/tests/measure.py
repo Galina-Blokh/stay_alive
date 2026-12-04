@@ -31,6 +31,7 @@ child = api(user, "GetDlgItem", w.HWND, w.HWND, c.c_int)
 send = api(user, "SendMessageW", long_ptr, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
 point_window = api(user, "WindowFromPhysicalPoint", w.HWND, w.POINT)
 cursor_position = api(user, "GetPhysicalCursorPos", w.BOOL, c.POINTER(w.POINT))
+set_dpi_context = api(user, "SetThreadDpiAwarenessContext", c.c_void_p, c.c_void_p)
 extra = api(user, "GetMessageExtraInfo", long_ptr)
 old_proc = api(user, "CallWindowProcW", long_ptr, long_ptr, w.HWND, w.UINT, w.WPARAM, w.LPARAM)
 subclass = api(user, "SetWindowLongPtrW", long_ptr, w.HWND, c.c_int, long_ptr)
@@ -72,7 +73,7 @@ def execution_state():
 def measure(exe):
     if find("StayAlive.Windows.Main", None):
         raise RuntimeError("Quit the existing Stay Alive before running this test.")
-    if not user.SetThreadDpiAwarenessContext(c.c_void_p(-4)):
+    if not set_dpi_context(-4):
         raise c.WinError(c.get_last_error())
     # A no-activate native button is a harmless target for real mouse messages.
     target = create(0x08000080, "BUTTON", "Stay Alive click test", 0x80000000,
@@ -99,9 +100,17 @@ def measure(exe):
         nonlocal discarded
         if code >= 0:
             event = MouseEvent.from_address(lp)
-            if event.extra == marker and point_window(event.point) != target:
-                discarded += 1
-                return 1
+            if event.extra == marker:
+                # Windows can enter the hook in a different DPI context from its
+                # installer. MSLLHOOKSTRUCT.pt is always in physical pixels.
+                previous = set_dpi_context(-4)
+                try:
+                    if not previous or point_window(event.point) != target:
+                        discarded += 1
+                        return 1
+                finally:
+                    if previous:
+                        set_dpi_context(previous)
         return next_hook(None, code, wp, lp)
 
     original = subclass(target, -4, c.cast(recorder, c.c_void_p).value)

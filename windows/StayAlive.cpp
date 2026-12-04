@@ -21,6 +21,7 @@ bool awake = false;
 bool mouseRequested = false;
 const wchar_t* lastNotice = nullptr;
 HMONITOR sizedMonitor = nullptr;
+bool resizing = false;
 bool trayInstalled = false;
 bool trayVersion4 = false;
 UINT taskbarCreated;
@@ -56,8 +57,14 @@ void refreshButton(HWND window) {
     InvalidateRect(GetDlgItem(window, IDC_POWER), nullptr, FALSE);
 }
 
-void sizeToMonitor(HWND window, HMONITOR monitor, const RECT* suggested = nullptr) {
-    if (!monitor) return;
+void sizeToMonitor(HWND window, bool force = false, const RECT* suggested = nullptr) {
+    if (resizing) return;
+    RECT r{};
+    if (suggested) r = *suggested;
+    else if (!GetWindowRect(window, &r)) return;
+    POINT center{r.left + (r.right - r.left) / 2, r.top + (r.bottom - r.top) / 2};
+    HMONITOR monitor = MonitorFromPoint(center, MONITOR_DEFAULTTONEAREST);
+    if (!monitor || (!force && monitor == sizedMonitor)) return;
     sizedMonitor = monitor;
     UINT x = 0, y = 0;
     if (FAILED(GetDpiForMonitor(monitor, MDT_RAW_DPI, &x, &y)) || !x || !y) {
@@ -65,8 +72,12 @@ void sizeToMonitor(HWND window, HMONITOR monitor, const RECT* suggested = nullpt
     }
     // 30 mm per side. Use the reported pixel density independently of UI scaling.
     const int width = MulDiv(x, 300, 254), height = MulDiv(y, 300, 254);
-    SetWindowPos(window, nullptr, suggested ? suggested->left : 0, suggested ? suggested->top : 0,
-                 width, height, SWP_NOZORDER | SWP_NOACTIVATE | (suggested ? 0 : SWP_NOMOVE));
+    // Preserve the center so resizing at a mixed-DPI seam doesn't change the
+    // monitor used to pick the size. SetWindowPos also delivers messages inline.
+    resizing = true;
+    SetWindowPos(window, nullptr, center.x - width / 2, center.y - height / 2,
+                 width, height, SWP_NOZORDER | SWP_NOACTIVATE);
+    resizing = false;
 }
 
 void drawPower(const DRAWITEMSTRUCT& item) {
@@ -294,7 +305,7 @@ INT_PTR CALLBACK dialogProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
         SendMessageW(window, WM_SETICON, ICON_BIG, reinterpret_cast<LPARAM>(powerIcon(true, 48)));
         SendMessageW(window, WM_SETICON, ICON_SMALL, reinterpret_cast<LPARAM>(powerIcon(true, 16)));
         SetWindowSubclass(GetDlgItem(window, IDC_POWER), buttonProc, 1, 0);
-        sizeToMonitor(window, MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST));
+        sizeToMonitor(window);
         refreshButton(window);
         updateTray(window);
         return TRUE;
@@ -303,17 +314,15 @@ INT_PTR CALLBACK dialogProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
         if (button) MoveWindow(button, 0, 0, LOWORD(lParam), HIWORD(lParam), TRUE);
         return TRUE;
     }
-    case WM_WINDOWPOSCHANGED: {
-        HMONITOR monitor = MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST);
-        if (sizedMonitor && monitor != sizedMonitor) sizeToMonitor(window, monitor);
+    case WM_WINDOWPOSCHANGED:
+        if (sizedMonitor) sizeToMonitor(window);
         return FALSE; // Default processing delivers WM_SIZE.
-    }
     case WM_DISPLAYCHANGE:
-        if (sizedMonitor) sizeToMonitor(window, MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST));
+        if (sizedMonitor) sizeToMonitor(window, true);
         return TRUE;
     case WM_DPICHANGED: {
         const RECT* proposed = reinterpret_cast<RECT*>(lParam);
-        sizeToMonitor(window, MonitorFromRect(proposed, MONITOR_DEFAULTTONEAREST), proposed);
+        sizeToMonitor(window, true, proposed);
         return TRUE;
     }
     case WM_DRAWITEM:
