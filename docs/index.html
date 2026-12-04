@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How Stay Alive was built for macOS and Windows, with contributor credits, model usage, prices, and measurements from the Windows release.">
+  <meta name="theme-color" content="#142e25">
+  <title>Stay Alive · Project report</title>
+  <link rel="stylesheet" href="report.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to report</a>
+  <header class="mast">
+    <div class="wrap">
+      <a class="brand" href="#main"><span aria-hidden="true">⏻</span> Stay Alive</a>
+      <nav aria-label="Report sections">
+        <a href="#build">Build history</a><a href="#usage">AI usage &amp; prices</a><a href="#tests">Release tests</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="cover wrap">
+      <div class="cover-grid">
+        <div>
+          <p class="kicker">Engineering report · October–December 2026</p>
+          <h1>Stay Alive</h1>
+          <p class="lead">One button keeps a screen awake. On Windows, the whole window is the button. Here’s how a Mac utility became a two-platform app, and what it took to build and test it.</p>
+          <p class="meta">Project owner <strong>Galina Blokh</strong> · Report dated <time datetime="2026-12-04">4 December 2026</time></p>
+        </div>
+        <figure class="figure">
+          <div class="face" aria-hidden="true"></div>
+          <figcaption>Windows power button · active state</figcaption>
+        </figure>
+      </div>
+      <dl class="stats">
+        <div><dt>Windows release executable</dt><dd class="big">209.5 KiB</dd></div>
+        <div><dt>Button area at reported DPI</dt><dd class="big">&#8776; 9.02 cm²</dd></div>
+        <div><dt>AI cost to run the app</dt><dd class="big">$0</dd></div>
+      </dl>
+    </div>
+    <section class="section wrap" id="build" aria-labelledby="build-title">
+      <div class="section-head"><h2 id="build-title">How it was built</h2><a href="https://github.com/Galina-Blokh/stay_alive#architecture">Architecture diagram</a></div>
+      <ol class="timeline">
+        <li><time datetime="2026-10-26">26 Oct 2026</time><div><strong>The first Mac button</strong>
+          <p>Galina Blokh and Claude Opus 5.5 built a SwiftUI control that holds an IOKit display-sleep assertion while green. The build script packages and signs the app for local installation.</p>
+          <a href="https://github.com/Galina-Blokh/stay_alive/commit/0eda940">First implementation</a> · <a href="https://github.com/Galina-Blokh/stay_alive/commit/caae69e">First guide</a></div></li>
+        <li><time datetime="2026-11-10">10 Nov 2026</time><div><strong>Idle mouse activity on macOS</strong>
+          <p>Galina Blokh and Claude Sonnet 5.5 added a Quartz nudge and click after 50 seconds of inactivity. The Mac checks once a minute while awake and needs Accessibility permission to post the events.</p>
+          <a href="https://github.com/Galina-Blokh/stay_alive/pull/2">Mouse activity change</a></div></li>
+        <li><time datetime="2026-11-12">12 Nov 2026</time><div><strong>Permission that survives a rebuild</strong>
+          <p>Galina Blokh and Claude Opus 5.5 added support for a stable local signing identity. macOS can recognize successive builds when the owner uses the same certificate.</p>
+          <a href="https://github.com/Galina-Blokh/stay_alive/pull/3">Signing change</a></div></li>
+        <li><time datetime="2026-12-04">04 Dec 2026</time><div><strong>A native Windows port</strong>
+          <p>Galina Blokh specified a full-window button of 6–10 cm² and a small resource footprint. OpenAI Codex with GPT-6.2 Astra implemented the C++17 and Win32 version. Claude Code with Opus 5.5 reviewed the plan and implementation, inspected the running app, and reviewed the pull request. Claude Code used extra-high effort for these reviews.</p>
+          <a href="https://github.com/Galina-Blokh/stay_alive/pull/4">Windows implementation</a> · <a href="https://github.com/Galina-Blokh/stay_alive/pull/4#pullrequestreview-6186871730">Claude’s code review</a></div></li>
+        <li><time datetime="2026-12-04">04 Dec 2026</time><div><strong>Documenting the release</strong>
+          <p>Codex documented the build, architecture, and test results. Claude Code with Opus 5.5 reviewed the documentation. This public edition adds the available development usage and pricing records.</p>
+          <a href="https://github.com/Galina-Blokh/stay_alive/pull/5">Documentation change</a></div></li>
+      </ol>
+    </section>
+    <section class="section cost" id="usage" aria-labelledby="usage-title">
+      <div class="wrap">
+        <div class="section-head"><h2 id="usage-title">AI usage &amp; prices</h2><a href="usage.csv" download>Download the usage ledger (CSV)</a></div>
+        <p>The available December records identify work by model and by task. The amounts below express that usage in US dollars at API list rates. Account invoices, subscription allocations, credits, and taxes were unavailable.</p>
+        <div class="cost-grid">
+          <div class="estimate">
+            <p class="chart-title">Priced work in this snapshot</p>
+            <strong class="total">$31.17</strong>
+            <p>Estimated list-price value of the itemized work with final counters or a completed CLI result. The amount actually paid is unknown.</p>
+          </div>
+          <dl class="breakdown">
+            <div><dt>Codex · GPT-6.2 Astra</dt><dd>$23.18</dd><dd class="explain"><small>Calculated from cumulative token counters at standard API rates.</small></dd></div>
+            <div><dt>Claude Code · eight completed runs</dt><dd>$7.52</dd><dd class="explain"><small>Eight CLI results cover nine model rows. The reference check used both Opus 5.5 and a Haiku 5.5 helper.</small></dd></div>
+            <div><dt>Claude Code · project setup</dt><dd>$0.47</dd><dd class="explain"><small>Opus 5.5 usage calculated from individual response records.</small></dd></div>
+          </dl>
+        </div>
+        <p class="note">Usage cutoff <strong>10:38:41 UTC, 4 December 2026</strong>. This edition includes its pre-push Claude review. Final corrections and deployment after the cutoff fall outside the snapshot. The earlier Mac work, an unpriced automatic review, and a partly recorded Windows review are described below. Totals use unrounded values.</p>
+        <h3>Work by task and model</h3>
+        <p>The priced Windows planning, implementation, and review rows account for <strong>$21.89</strong> of the estimate. Across all priced tasks, GPT-6.2 Astra recorded <strong>40,381,576 tokens</strong>, Claude Opus 5.5 recorded <strong>2,565,018</strong>, and Claude Haiku 5.5 recorded <strong>680</strong>.</p>
+        <p>Input, cache reads, cache writes, and output are separate token counts. A cache read reuses earlier input. Output includes reasoning tokens where the provider reports them. Expand each group to see the individual tasks.</p>
+        <details><summary>Codex development and documentation</summary>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Codex development and documentation"><table class="ledger"><caption>Codex development and documentation · tokens and USD</caption>
+<thead><tr><th scope="col">Task and model</th>
+<th scope="col" class="num">Input</th>
+<th scope="col" class="num">Cache read</th>
+<th scope="col" class="num">Cache write</th>
+<th scope="col" class="num">Output</th>
+<th scope="col" class="num">List value</th>
+</tr></thead><tbody>
+<tr><th scope="row">Workspace setup<br><span class="sub">GPT-6.2 Astra</span></th><td class="num">21,507</td><td class="num">356,096</td><td class="num">0</td><td class="num">3,946</td><td class="num">$0.4723344</td></tr>
+<tr><th scope="row">Windows assessment and plan<br><span class="sub">GPT-6.2 Astra</span></th><td class="num">42,736</td><td class="num">1,399,424</td><td class="num">0</td><td class="num">6,913</td><td class="num">$1.1781776</td></tr>
+<tr><th scope="row">Windows implementation, tests and merge<br><span class="sub">GPT-6.2 Astra</span></th><td class="num">73,271</td><td class="num">26,566,656</td><td class="num">0</td><td class="num">89,671</td><td class="num">$14.7996704</td></tr>
+<tr><th scope="row">Repository documentation<br><span class="sub">GPT-6.2 Astra</span></th><td class="num">13,910</td><td class="num">5,154,304</td><td class="num">0</td><td class="num">10,504</td><td class="num">$2.5931616</td></tr>
+<tr><th scope="row">Public report preparation<br><span class="sub">GPT-6.2 Astra</span></th><td class="num">53,525</td><td class="num">5,341,440</td><td class="num">0</td><td class="num">18,968</td><td class="num">$3.323496</td></tr>
+<tr><th scope="row">Public report verification and review<br><span class="sub">GPT-6.2 Astra</span></th><td class="num">9,049</td><td class="num">1,213,184</td><td class="num">0</td><td class="num">6,472</td><td class="num">$0.8165456</td></tr>
+</tbody></table></div></details>
+<details><summary>Eight completed Claude Code runs</summary>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Eight completed Claude Code runs"><table class="ledger"><caption>Eight completed Claude Code runs · tokens and USD</caption>
+<thead><tr><th scope="col">Task and model</th>
+<th scope="col" class="num">Input</th>
+<th scope="col" class="num">Cache read</th>
+<th scope="col" class="num">Cache write</th>
+<th scope="col" class="num">Output</th>
+<th scope="col" class="num">List value</th>
+</tr></thead><tbody>
+<tr><th scope="row">Windows implementation review follow-up<br><span class="sub">Claude Opus 5.5</span></th><td class="num">14</td><td class="num">202,940</td><td class="num">62,629</td><td class="num">43,689</td><td class="num">$1.415456</td></tr>
+<tr><th scope="row">Windows pre-push review<br><span class="sub">Claude Opus 5.5</span></th><td class="num">28</td><td class="num">508,166</td><td class="num">68,891</td><td class="num">31,499</td><td class="num">$1.2828532</td></tr>
+<tr><th scope="row">Windows changes since pre-push review<br><span class="sub">Claude Opus 5.5</span></th><td class="num">14</td><td class="num">98,478</td><td class="num">23,307</td><td class="num">9,451</td><td class="num">$0.3952276</td></tr>
+<tr><th scope="row">Windows final revision review<br><span class="sub">Claude Opus 5.5</span></th><td class="num">20</td><td class="num">351,446</td><td class="num">66,718</td><td class="num">40,847</td><td class="num">$1.4210532</td></tr>
+<tr><th scope="row">Windows pull request review<br><span class="sub">Claude Opus 5.5</span></th><td class="num">6</td><td class="num">90,658</td><td class="num">67,800</td><td class="num">42,081</td><td class="num">$1.4021756</td></tr>
+<tr><th scope="row">Build documentation review<br><span class="sub">Claude Opus 5.5</span></th><td class="num">8</td><td class="num">74,376</td><td class="num">44,529</td><td class="num">13,498</td><td class="num">$0.6410992</td></tr>
+<tr><th scope="row">Public report reference check<br><span class="sub">Claude Opus 5.5</span></th><td class="num">6</td><td class="num">20,724</td><td class="num">11,511</td><td class="num">1,801</td><td class="num">$0.1322768</td></tr>
+<tr><th scope="row">Public report reference check<br><span class="sub">Claude Haiku 5.5</span></th><td class="num">359</td><td class="num">0</td><td class="num">0</td><td class="num">321</td><td class="num">$0.0001964</td></tr>
+<tr><th scope="row">Public report pre-push review<br><span class="sub">Claude Opus 5.5</span></th><td class="num">6</td><td class="num">35,638</td><td class="num">41,005</td><td class="num">24,490</td><td class="num">$0.8249916</td></tr>
+</tbody></table></div></details>
+<details><summary>Claude Code setup session</summary>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Claude Code setup session"><table class="ledger"><caption>Claude Code setup session · tokens and USD</caption>
+<thead><tr><th scope="col">Task and model</th>
+<th scope="col" class="num">Input</th>
+<th scope="col" class="num">Cache read</th>
+<th scope="col" class="num">Cache write</th>
+<th scope="col" class="num">Output</th>
+<th scope="col" class="num">List value</th>
+</tr></thead><tbody>
+<tr><th scope="row">Project session setup<br><span class="sub">Claude Opus 5.5</span></th><td class="num">30</td><td class="num">551,146</td><td class="num">32,345</td><td class="num">5,223</td><td class="num">$0.4735692</td></tr>
+</tbody></table></div></details>
+<details><summary>Partial and unpriced work</summary>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Partial and unpriced work"><table class="ledger"><caption>Partial and unpriced work · tokens and USD</caption>
+<thead><tr><th scope="col">Task and model</th>
+<th scope="col" class="num">Input</th>
+<th scope="col" class="num">Cache read</th>
+<th scope="col" class="num">Cache write</th>
+<th scope="col" class="num">Output</th>
+<th scope="col" class="num">List value</th>
+</tr></thead><tbody>
+<tr><th scope="row">Interrupted Windows code and UI review<br><span class="sub">Claude Opus 5.5</span></th><td class="num">82</td><td class="num">3,264,120</td><td class="num">135,469</td><td class="num">352</td><td class="num">$1.743944</td></tr>
+<tr><th scope="row">Automatic review<br><span class="sub">Codex automatic review</span></th><td class="num">26,547</td><td class="num">78,848</td><td class="num">0</td><td class="num">675</td><td class="num">Unavailable</td></tr>
+</tbody></table></div></details>
+        <h3>Gaps in the record</h3>
+        <p>A Windows code and UI review ended before Claude Code returned final usage. Its surviving Opus 5.5 counters account for <strong>$1.74</strong> at list rates. Additional output is unknown. The separate Codex automatic review recorded <strong>106,070 tokens</strong> and has no published standalone rate. Both appear in the CSV outside the priced subtotal.</p>
+        <p>The Git history names the Mac contributors. Token records for the October and November work and the separate December Claude planning review were unavailable. Human hours, compensation, hardware and energy costs, software license charges, and actual account payments are unknown.</p>
+        <h3>Model prices used in this edition</h3>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Model pricing table">
+          <table>
+            <caption>Standard API prices in USD per million tokens · 4 December 2026</caption>
+            <thead><tr><th scope="col">Model</th><th scope="col" class="num">Input</th><th scope="col" class="num">Cache read</th><th scope="col">Cache write by duration</th><th scope="col" class="num">Output</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">GPT-6.2 Astra</th><td class="num">$8</td><td class="num">$0.40</td><td>$10 / 30 min · $20 / 12 hr</td><td class="num">$40</td></tr>
+              <tr><th scope="row">Claude Opus 5.5</th><td class="num">$4</td><td class="num">$0.20</td><td>$5 / 5 min · $8 / 1 hr</td><td class="num">$20</td></tr>
+              <tr><th scope="row">Claude Sonnet 5.5</th><td class="num">$2</td><td class="num">$0.10</td><td>$2.50 / 5 min · $4 / 1 hr</td><td class="num">$10</td></tr>
+              <tr><th scope="row">Claude Haiku 5.5</th><td class="num">$0.10</td><td class="num">$0.01</td><td>$0.125 / 5 min · $0.20 / 1 hr</td><td class="num">$0.50</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">The Astra estimate assumes standard short-context pricing for every request. The Haiku call was in the up-to-100,000-token tier. The Sonnet row provides a price reference for the historical Mac contribution. All recorded Claude cache writes were one-hour writes. Multiply each token count by its corresponding rate, sum the products, and divide by one million. <a href="https://developers.openai.com/api/docs/pricing">OpenAI pricing</a> · <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a></p>
+        <h3>Running the app and hosting the report</h3>
+        <p>The installed app calls the operating system directly and makes zero AI requests. Swift and Apple frameworks build the Mac app. MSVC and the Windows SDK build the Windows executable. Python and psutil are used for Windows measurements. This static report is hosted on GitHub Pages, available free for public repositories. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages availability</a></p>
+      </div>
+    </section>
+    <section class="section wrap" id="tests" aria-labelledby="tests-title">
+      <div class="section-head"><h2 id="tests-title">What the release measured</h2><a href="https://github.com/Galina-Blokh/stay_alive/blob/main/windows/tests/measure.py">Measurement script</a></div>
+      <p>The Windows 11 x64 release ran hidden in the notification area for five minutes per mode. The default mode holds a continuous Windows power request. Its UI thread waits for messages. Enabling idle mouse activity adds a one-minute timer while the power button is on.</p>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Windows measurements">
+        <table>
+          <caption>Windows tray measurements with keep-awake enabled</caption>
+          <thead><tr><th scope="col">Mouse activity</th><th scope="col" class="num">Peak private memory¹</th><th scope="col" class="num">CPU time</th><th scope="col" class="num">Average CPU²</th></tr></thead>
+          <tbody><tr><th scope="row">Off · default</th><td class="num">1.91 MiB</td><td class="num">0.000 s</td><td class="num">0.000%</td></tr>
+            <tr><th scope="row">On</th><td class="num">2.15 MiB</td><td class="num">0.281 s</td><td class="num">0.094%</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">¹ Peak after the first minute. ² Process CPU time divided by elapsed time, expressed as a share of one core. The default sample recorded zero measurable CPU time.</p>
+      <div class="cols">
+        <div><h3>Size and controls</h3><p>The Windows executable occupied 214,528 bytes. At a reported 242 × 241 DPI the button measured 286 × 285 pixels. All four corners toggled power. Tray reopening, second launch, and quit were exercised on the test PC.</p></div>
+        <div><h3>Power and idle input</h3><p>Windows reported display and system requests while enabled and returned to baseline after switch-off. The five-minute mouse-on sample saw zero clicks. A separate controlled idle test observed a press and release with the pointer back on its starting pixel.</p></div>
+      </div>
+      <p class="note">The Windows test PC had one monitor. Mixed-DPI crossings were simulated. Physical two-monitor dragging and comparable Mac resource measurements remain unverified. <a href="https://github.com/Galina-Blokh/stay_alive/blob/main/docs/build-report.md">Detailed build and test notes</a></p>
+    </section>
+  </main>
+  <footer><div class="wrap"><span>Stay Alive · Public project report</span><a href="https://github.com/Galina-Blokh/stay_alive">Source, setup, and usage on GitHub</a></div></footer>
+</body>
+</html>

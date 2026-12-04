@@ -1,0 +1,23 @@
+task,model,basis,uncached_input,cache_read,cache_write,output,usd_list_value,in_priced_subtotal
+Workspace setup,GPT-6.2 Astra,Calculated from session counter differences,21507,356096,0,3946,0.4723344,true
+Windows assessment and plan,GPT-6.2 Astra,Calculated from session counter differences,42736,1399424,0,6913,1.1781776,true
+"Windows implementation, tests and merge",GPT-6.2 Astra,Calculated from session counter differences,73271,26566656,0,89671,14.7996704,true
+Repository documentation,GPT-6.2 Astra,Calculated from session counter differences,13910,5154304,0,10504,2.5931616,true
+Public report preparation,GPT-6.2 Astra,Calculated from session counter differences,53525,5341440,0,18968,3.3234960,true
+Public report verification and review,GPT-6.2 Astra,Calculated from session counter differences,9049,1213184,0,6472,0.8165456,true
+Windows implementation review follow-up,Claude Opus 5.5,"Claude Code completed result, list value",14,202940,62629,43689,1.4154560,true
+Windows pre-push review,Claude Opus 5.5,"Claude Code completed result, list value",28,508166,68891,31499,1.2828532,true
+Windows changes since pre-push review,Claude Opus 5.5,"Claude Code completed result, list value",14,98478,23307,9451,0.3952276,true
+Windows final revision review,Claude Opus 5.5,"Claude Code completed result, list value",20,351446,66718,40847,1.4210532,true
+Windows pull request review,Claude Opus 5.5,"Claude Code completed result, list value",6,90658,67800,42081,1.4021756,true
+Build documentation review,Claude Opus 5.5,"Claude Code completed result, list value",8,74376,44529,13498,0.6410992,true
+Public report reference check,Claude Opus 5.5,"Claude Code completed result, list value",6,20724,11511,1801,0.1322768,true
+Public report reference check,Claude Haiku 5.5,"Claude Code completed result, list value",359,0,0,321,0.0001964,true
+Public report pre-push review,Claude Opus 5.5,"Claude Code completed result, list value",6,35638,41005,24490,0.8249916,true
+Project session setup,Claude Opus 5.5,Calculated from response records,30,551146,32345,5223,0.4735692,true
+Interrupted Windows code and UI review,Claude Opus 5.5,Partial response counters only,82,3264120,135469,352,1.7439440,false
+Automatic review,Codex automatic review,Observed tokens; standalone unit price unavailable,26547,78848,0,675,,false
+Initial Mac app and README,Claude Opus 5.5,Usage and actual charge unavailable,,,,,,false
+Mac idle mouse activity,Claude Sonnet 5.5,Usage and actual charge unavailable,,,,,,false
+Mac signing change,Claude Opus 5.5,Usage and actual charge unavailable,,,,,,false
+Windows plan review,Claude Opus 5.5,Usage and actual charge unavailable,,,,,,false
