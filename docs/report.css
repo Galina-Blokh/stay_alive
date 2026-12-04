@@ -125,6 +125,20 @@ footer { padding-block: 2rem; color: var(--muted); }
 .bars b { font-variant-numeric: tabular-nums; text-align: right; }
 .bar-track { background: var(--rule); height: .65rem; border-radius: .1rem; }
 .bar-fill { display: block; height: 100%; width: var(--share); background: var(--leaf); border-radius: inherit; }
+.live-charts { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,19rem),1fr)); gap: 1rem; margin-block: 1rem; align-items: start; }
+.live-charts > details { grid-column: 1/-1; }
+.live-chart { min-width: 0; padding: .8rem; border: 1px solid var(--rule); border-radius: .5rem; }
+.live-chart figcaption { padding: 0; background: transparent; color: var(--ink); text-align: left; font-size: 1rem; font-weight: 650; }
+.live-chart svg { display: block; width: 100%; height: auto; margin-top: .5rem; }
+.live-chart svg text { fill: var(--ink); font: 13px var(--sans); }
+.live-chart .axis, .live-chart .trend { stroke: var(--muted); fill: none; }
+.live-chart .trend { stroke: var(--leaf); stroke-width: 2.7; }
+.live-chart circle { fill: var(--leaf); stroke: var(--paper); }
+.scope-bars { padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.scope-bars li { display: grid; grid-template-columns: 3.4rem 1fr auto; align-items: center; gap: .55rem; margin-top: .4rem; font-size: .86rem; }
+.paired-bars { display: grid; gap: 2px; }
+.paired-bars i { display: block; width: var(--share); height: .35rem; background: var(--leaf); }
+.paired-bars i + i { background: var(--muted); }
 .filter { display: flex; gap: .7rem; flex-wrap: wrap; align-items: center; margin-block: .65rem; }
 .filter input { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--muted); border-radius: .3rem; padding: .35rem .55rem; max-width: 100%; }
 .filter output { font-size: .86rem; color: var(--muted); }
