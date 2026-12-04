@@ -53,3 +53,20 @@ jobs:
       - name: Publish report
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  notify-claude:
+    needs: deploy
+    if: ${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && vars.CLAUDE_REPORT_TRIGGER_URL != '' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Notify Claude about the published report
+        env:
+          CLAUDE_REPORT_TRIGGER_URL: ${{ vars.CLAUDE_REPORT_TRIGGER_URL }}
+          CLAUDE_REPORT_TRIGGER_TOKEN: ${{ secrets.CLAUDE_REPORT_TRIGGER_TOKEN }}
+        run: python3 scripts/notify_claude_report.py
