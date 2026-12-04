@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 import refresh_pr_activity as activity
+from bundle_claude_report import report_revision
 from pr_charts import render_charts
 
 
@@ -20,6 +21,12 @@ def open_pr(number):
 
 
 class LiveReportTests(unittest.TestCase):
+    def test_revision_ignores_publication_time_and_tracks_new_prs(self):
+        template = '<p id="pr-publication" class="note">Refreshed {} · <a href="/{}">run</a></p><p>PR #{}</p>'
+        initial = report_revision(template.format("10:00", 10, 5))
+        self.assertEqual(initial, report_revision(template.format("12:00", 11, 5)))
+        self.assertNotEqual(initial, report_revision(template.format("12:00", 11, 6)))
+
     def test_charts_handle_zero_and_same_day_merges(self):
         self.assertIn("first merge", render_charts([], []))
         detail = dict(number=14, created_at="2026-12-04T10:00:00Z", merged_at="2026-12-04T10:00:00Z",

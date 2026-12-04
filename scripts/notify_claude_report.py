@@ -30,9 +30,13 @@ def main():
     run_id = os.environ.get("GITHUB_RUN_ID", "")
     if os.environ.get("GITHUB_REPOSITORY") != REPOSITORY or not re.fullmatch(r"[1-9][0-9]*", run_id):
         raise SystemExit("Expected a Stay Alive GitHub Actions deployment run.")
+    digest = os.environ.get("REPORT_DIGEST", "")
+    if not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise SystemExit("Expected the deployed report revision.")
 
     body = json.dumps({"text": (
         f"Stay Alive Pages deployment run {run_id} succeeded. "
+        f"Report revision: {digest} "
         f"Report: {BUNDLE_URL} "
         f"Deployment record: https://github.com/{REPOSITORY}/actions/runs/{run_id}"
     )})

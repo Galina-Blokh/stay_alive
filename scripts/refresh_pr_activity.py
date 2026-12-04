@@ -109,7 +109,7 @@ def render_activity(all_prs, recent_details, run_id=None):
     ]
     if run_id and run_id.isdecimal():
         refreshed = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
-        lines.append(f'<p class="note">Refreshed {refreshed} · '
+        lines.append(f'<p id="pr-publication" class="note">Refreshed {refreshed} · '
                      f'<a href="{REPO_URL}/actions/runs/{run_id}">Publication run</a></p>')
     lines += [f'<h3>Pull requests by status ({total:,} total)</h3>',
               '<ul class="bars" aria-label="Pull requests by status">']

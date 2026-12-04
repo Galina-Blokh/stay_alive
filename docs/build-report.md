@@ -11,11 +11,14 @@ rebuilds the charts, and publishes both the website and a single-file HTML editi
 Pushes to `main`, manual runs, and a daily check also refresh Pages. The live section
 links to the deployment that produced it. [Live PR activity](https://galina-blokh.github.io/stay_alive/#live-pr-activity) · [Standalone HTML](https://galina-blokh.github.io/stay_alive/claude-report.html)
 
-The workflow supports mirroring the report to the Claude Artifact with a
-dedicated cloud routine. After a PR-triggered or manual deployment it calls the routine when its fire URL is
-configured as the Actions variable `CLAUDE_REPORT_TRIGGER_URL` and its scoped
-token is stored as the Actions secret `CLAUDE_REPORT_TRIGGER_TOKEN`. The routine
-reads the deployed HTML and publishes it to the existing read-only Artifact.
+The workflow supports mirroring updates to the Claude Artifact with a dedicated
+cloud routine. Its fire URL is the Actions variable `CLAUDE_REPORT_TRIGGER_URL`
+and its scoped token is the Actions secret `CLAUDE_REPORT_TRIGGER_TOKEN`.
+Changes from this repository can trigger the mirror after deployment. Fork PRs
+also appear on Pages and join the next main-branch or daily mirror check.
+Identical reports share one notification. A manual run can retry a publication.
+The routine checks the deployment listed in the HTML and publishes that edition
+to the existing read-only Artifact.
 Each copy links to the current Pages report. [Claude Artifact](https://claude.ai/artifact/E4KKmTAtDsNcLASZHvcT3A) · [Claude routine API](https://code.claude.com/docs/en/routines#add-an-api-trigger)
 
 Stay Alive began as a macOS utility with one power button. The Windows port kept that

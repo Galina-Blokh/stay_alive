@@ -24,6 +24,8 @@ jobs:
     permissions:
       contents: read
       pull-requests: read
+    outputs:
+      report_digest: ${{ steps.bundle.outputs.report_digest }}
     steps:
       # PRs, including forks, supply data only. Build with the trusted default branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,6 +37,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: python3 scripts/refresh_pr_activity.py
       - name: Bundle the self-contained Claude report
+        id: bundle
         run: python3 scripts/bundle_claude_report.py
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
@@ -55,18 +58,45 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   notify-claude:
-    needs: deploy
-    if: ${{ (github.event_name == 'workflow_run' || github.event_name == 'workflow_dispatch') && vars.CLAUDE_REPORT_TRIGGER_URL != '' }}
+    needs: [build, deploy]
+    # Fork PRs update Pages immediately. A trusted reconciliation picks up their content.
+    if: >-
+      vars.CLAUDE_REPORT_TRIGGER_URL != '' &&
+      (github.event_name != 'workflow_run' ||
+       (github.event.workflow_run.event == 'pull_request' &&
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      REPORT_DIGEST: ${{ needs.build.outputs.report_digest }}
     steps:
+      - name: Check the report digest
+        run: '[[ "$REPORT_DIGEST" =~ ^[0-9a-f]{64}$ ]]'
+      - name: Check for a previous notification
+        id: notified
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: claude-report-v1-${{ env.REPORT_DIGEST }}
+          path: ${{ runner.temp }}/claude-report-accepted
+          lookup-only: true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.notified.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         with:
           ref: ${{ github.event.repository.default_branch }}
           persist-credentials: false
       - name: Notify Claude about the published report
+        if: steps.notified.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
         env:
           CLAUDE_REPORT_TRIGGER_URL: ${{ vars.CLAUDE_REPORT_TRIGGER_URL }}
           CLAUDE_REPORT_TRIGGER_TOKEN: ${{ secrets.CLAUDE_REPORT_TRIGGER_TOKEN }}
         run: python3 scripts/notify_claude_report.py
+      - name: Mark the notification accepted
+        if: steps.notified.outputs.cache-hit != 'true'
+        run: touch "$RUNNER_TEMP/claude-report-accepted"
+      - name: Remember the accepted report
+        if: steps.notified.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          key: claude-report-v1-${{ env.REPORT_DIGEST }}
+          path: ${{ runner.temp }}/claude-report-accepted
