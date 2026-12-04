@@ -28,13 +28,29 @@ nav { gap: .4rem 1.4rem; font-size: .9rem; }
 nav a { text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 .cover { padding-block: clamp(2.5rem, 6vw, 5.3rem) 2rem; }
-.cover-grid { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem; align-items: stretch; }
+.cover-grid { display: grid; grid-template-columns: 1.16fr 1fr; gap: 2rem; align-items: stretch; }
 .kicker, .chart-title { margin: 0 0 .8rem; font-size: .77rem; font-weight: 750; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
 h1,h2,h3,p,figure,dl,dd { margin: 0; }
 h1,h2,.big,.total { font-family: var(--serif); font-weight: 400; }
 h1 { font-size: clamp(3.5rem, 7.9vw, 7rem); line-height: 1; letter-spacing: -.05em; }
 .lead { margin-top: 1.35rem; max-width: 41rem; font-size: clamp(1.1rem, 2vw, 1.38rem); line-height: 1.5; }
 .meta { margin-top: 1.5rem; color: var(--muted); font-size: .92rem; }
+.plot-gallery { padding-block: 1.2rem 2.5rem; }
+.plot-findings { padding-block: 1.5rem 2.75rem; border-block: 1px solid var(--rule); }
+.plot-findings .cols { grid-template-columns: repeat(auto-fit,minmax(min(100%,24rem),1fr)); }
+.plot-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,25rem),1fr)); gap: 1.5rem; align-items: start; }
+.report-plot { min-width: 0; overflow: hidden; border: 1px solid var(--rule); border-radius: .75rem; }
+.report-plot img { display: block; width: 100%; height: auto; }
+.report-plot figcaption { padding: .7rem 1rem; background: var(--paper); color: var(--ink); text-align: start; font-size: .94rem; }
+.cover-plot { align-self: center; }
+@media (min-width: 44rem) and (max-width: 64rem) {
+  .cover-grid { grid-template-columns: 1fr; }
+  .cover-plot { width: min(100%,38rem); }
+}
+.figure.button-example { width: fit-content; max-width: 100%; grid-template-columns: auto 1fr; gap: .75rem; padding: .65rem .9rem; margin-top: 1rem; }
+.button-example .face { width: 3.5rem; }
+.button-example .face::before { border-width: .26rem; }
+.button-example .face::after { width: .28rem; }
 .figure { display: grid; place-items: center; align-content: center; gap: 1.25rem; padding: 1.5rem; background-color: #e6edde;
   background-image: linear-gradient(#d6e1cc 1px, transparent 1px), linear-gradient(90deg,#d6e1cc 1px, transparent 1px); background-size: 1.4rem 1.4rem; }
 .face { position: relative; width: 6.5rem; aspect-ratio: 1; background: #1d8842; display: grid; place-items: center; }
@@ -139,6 +155,9 @@ footer { padding-block: 2rem; color: var(--muted); }
   .table-wrap { border-right: 1px solid var(--rule); }
 }
 @media print {
+  .plot-grid { grid-template-columns: 1fr 1fr; gap: .7rem; }
+  .report-plot { break-inside: avoid; }
+  .cover-plot { max-width: 26rem; }
   .reading-layout { display: block; width: 100%; }
   :root[data-theme] { --paper: white; --ink: black; --muted: #354138; --rule: #999; --leaf: #234e32; }
   [data-theme="dark"] .cost, [data-theme="dark"] thead th { background: white; }
