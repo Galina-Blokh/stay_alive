@@ -7,7 +7,8 @@ green and keep the display on. Click again to restore normal idle sleep.
 **[Read the public project retrospective](https://galina-blokh.github.io/stay_alive/)** for
 delivery and backlog charts, every pull request and workflow run, architecture,
 release tests, contributor credits, lessons, and the itemized AI cost ledger.
-[Open in Claude Artifacts](https://claude.ai/artifact/E4KKmTAtDsNcLASZHvcT3A)
+
+[Open the library copy in Claude Artifacts](https://claude.ai/artifact/E4KKmTAtDsNcLASZHvcT3A) with a Claude account that has access.
 
 [Windows setup and usage](#windows-11-x64) · [macOS setup and usage](#macos-requirements) · [Folder structure](#folder-structure) · [Architecture](#architecture) · [Build report](docs/build-report.md)
 
