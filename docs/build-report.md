@@ -1,5 +1,8 @@
 # How Stay Alive was built
 
+[Read the public project report](https://galina-blokh.github.io/stay_alive/) for
+the contributors, itemized model usage and prices, and measured Windows footprint.
+
 Stay Alive began as a macOS utility with one power button. The Windows port kept that
 interaction and added a native notification-area icon. The two versions share a design
 and repository. Each uses its own operating system's power and input APIs.
