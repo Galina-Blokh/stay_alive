@@ -26,7 +26,7 @@ are build-time requirements. [Setup instructions](../README.md)
 
 | Platform | Command | Build steps | Output |
 |---|---|---|---|
-| macOS 13 or later, with Xcode Command Line Tools | `./build.sh` | `swiftc` compiles the app. The icon script draws the source image, which the build converts into an icon set. The script assembles the app bundle, signs it, and installs it for the current user. | `~/Applications/Stay Alive.app` |
+| macOS 13 or later, with Xcode Command Line Tools | `./build.sh` | `swiftc` compiles the app. The icon script draws a PNG, which the build resizes and compiles into an `.icns` icon. The script assembles the app bundle, signs it, and installs it for the current user. | `~/Applications/Stay Alive.app` |
 | Windows 11 x64, with MSVC C++ tools and a Windows SDK | `.\windows\build.ps1` | `rc.exe` compiles the dialog, icons, and manifest. `cl.exe` compiles the C++17 source with size optimization and links the resources, Windows libraries, and static C++ runtime into one GUI executable. | `build/StayAlive.exe` |
 
 The macOS script recreates the repository's `build/` directory. If you build both
@@ -45,12 +45,12 @@ time, expressed as a percentage of one core. [Measurement script](../windows/tes
 | Mouse activity off | 1.91 MiB | 0.000 s measured | 0.000% |
 | Mouse activity on | 2.15 MiB | 0.281 s | 0.094% |
 
-- The executable was **214,528 bytes (209.5 KiB)**. On the test display, the button
+- The executable was **214,528 bytes (209.5 KiB)**. On a display reporting 242 × 241 DPI, the button
   and window had identical bounds of **286 × 285 pixels**, approximately **9.02 cm²**.
   Clicking any of the four corners toggled power.
 - Windows reported both the display and system power requests while enabled. The
-  aggregate flags returned to their starting values after switching off. The live
-  checks also covered hiding to the tray, reopening from its icon, launching a second
+  aggregate flags returned to their starting values after switching off. Separate
+  live UI checks covered hiding to the tray, reopening from its icon, launching a second
   copy, and quitting.
 - The five-minute mouse-enabled sample recorded zero clicks. A separate test supplied
   a controlled idle interval and observed a real button press and release in a
@@ -58,7 +58,7 @@ time, expressed as a percentage of one core. [Measurement script](../windows/tes
 - The PC had one monitor. Crossings between monitors of different pixel densities
   were simulated. Actual dragging across two physical monitors remains unverified.
 
-Codex implemented the Windows port. Claude Code Opus 5.5 reviewed the plan and
-implementation at extra-high effort and independently inspected the running app.
+Codex implemented the Windows port. Claude Code, using Opus 5.5 at extra-high
+effort, reviewed the plan and implementation and independently inspected the running app.
 After the branch was pushed, Claude reviewed the GitHub PR diff before the merge.
 The measurements in this report apply to Windows. [Posted code review](https://github.com/Galina-Blokh/stay_alive/pull/4#pullrequestreview-6186871730)

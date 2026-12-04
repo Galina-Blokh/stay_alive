@@ -158,7 +158,7 @@ stay_alive/
 ├── windows/
 │   ├── StayAlive.cpp             Windows UI, tray, power request, and idle mouse handling
 │   ├── StayAlive.rc              Dialog template, icon resources, and embedded manifest
-│   ├── resource.h                IDs used by the dialog and its controls
+│   ├── resource.h                Dialog, control, icon, and menu command IDs
 │   ├── StayAlive.manifest        Windows privileges and display scaling settings
 │   ├── on.ico                    Active icon
 │   ├── off.ico                   Inactive icon
