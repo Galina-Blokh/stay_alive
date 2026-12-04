@@ -1,10 +1,10 @@
 # Stay Alive
 
-A small macOS and Windows app that keeps your screen awake. Click the power button to
-turn it green and keep the display on. Grey restores normal idle sleep.
+Stay Alive is a lightweight native app for macOS and Windows that keeps your screen
+awake during presentations, calls, and downloads. Click the power button to turn it
+green and keep the display on. Click again to restore normal idle sleep.
 
-Handy for long video calls, presentations, downloads or anything else where the screen
-should stay on while you're away from the keyboard.
+[Windows setup and usage](#windows-11-x64) · [macOS setup and usage](#macos-requirements) · [Folder structure](#folder-structure) · [Architecture](#architecture) · [Build report](docs/build-report.md)
 
 ## Windows 11 (x64)
 
@@ -25,7 +25,8 @@ Choose **Hide to tray**, press Escape, or close with Alt+F4 to keep the app in t
 notification area. Click its icon to reopen it, or right-click for **Open**,
 **Turn on/off**, and **Quit**. Windows may place the icon
 under the taskbar's hidden-icons arrow. Launching the executable again also reopens
-the existing window. Quit releases the power request and exits.
+the existing window. Quit releases the power request and exits. If Windows cannot
+register the tray icon, closing the window or choosing **Hide to tray** exits the app.
 
 ### Build on Windows
 
@@ -75,8 +76,8 @@ the app in place, so the Dock pin keeps working.
 | Grey | Off — normal sleep | Your normal Energy / Lock Screen settings apply |
 
 - While green, every 60 s the app nudges the mouse 1 px and clicks at the cursor position, but
-  only if you haven't touched the keyboard or mouse for 50 s. This keeps chat apps such as
-  Teams showing you as available. It needs **Accessibility** permission (System Settings →
+  only if you haven't touched the keyboard or mouse for 50 s. Apps that use local input to
+  detect inactivity may register this as activity. It needs **Accessibility** permission (System Settings →
   Privacy & Security → Accessibility); the app asks the first time you turn it on. Without it,
   only the screen-awake part works.
 - Park the cursor somewhere harmless (e.g. an empty desktop area) since it will click there. It never clicks on its own window, so leaving the cursor on the
@@ -93,9 +94,8 @@ While it's on, the app holds a macOS power assertion of type
 quitting releases the assertion. Nothing is changed in System Settings and nothing runs in the
 background once the app quits.
 
-A power assertion alone doesn't count as user activity, so chat apps like Teams still go
-"Away" after a few minutes. To prevent that, a 60 s timer posts synthetic mouse events through
-Quartz (`CGEvent`): a 1 px move and back, then a left click at the cursor. It skips the tick if
+A power assertion keeps the display awake. To generate mouse activity, a 60 s timer posts
+events through Quartz (`CGEvent`): a 1 px move and back, then a left click at the cursor. It skips the tick if
 you were active in the last 50 s and does nothing without Accessibility permission. The timer
 stops when you switch the button to grey or quit.
 
@@ -145,10 +145,51 @@ rebuilds keep the permission.
 
 Quit the app and delete `~/Applications/Stay Alive.app`.
 
-## Project files
+## Folder structure
 
-| File | Purpose |
-|---|---|
-| `StayAlive.swift` | The whole app (SwiftUI window, power assertion, mouse nudge + click) |
-| `make_icon.swift` | Draws the 1024 px app icon |
-| `build.sh` | Builds, signs and installs the app |
+```text
+stay_alive/
+├── README.md
+├── StayAlive.swift               macOS app, power assertion, and idle mouse handling
+├── build.sh                      Builds, signs, and installs the macOS app
+├── make_icon.swift               Draws the macOS app icon
+├── docs/
+│   └── build-report.md           Build history, design decisions, and verification results
+├── windows/
+│   ├── StayAlive.cpp             Windows UI, tray, power request, and idle mouse handling
+│   ├── StayAlive.rc              Dialog template, icon resources, and embedded manifest
+│   ├── resource.h                IDs used by the dialog and its controls
+│   ├── StayAlive.manifest        Windows privileges and display scaling settings
+│   ├── on.ico                    Active icon
+│   ├── off.ico                   Inactive icon
+│   ├── build.ps1                 Builds the portable Windows executable
+│   └── tests/
+│       └── measure.py            Measures CPU, private memory, power state, and mouse events
+└── build/                        Generated locally by the build scripts
+```
+
+The Windows build writes `build/StayAlive.exe`. The macOS build installs
+`~/Applications/Stay Alive.app`.
+
+## Architecture
+
+Each platform has its own native executable. On both platforms, turning the button
+on asks the operating system to keep the display awake. Turning it off or quitting
+releases that request. Where mouse activity is enabled, a timer checks once a minute
+and skips the nudge and click if there was input in the last 50 seconds.
+
+```mermaid
+flowchart TB
+    subgraph mac["macOS · Swift"]
+        macUI["SwiftUI power button"] --> awake["Awake controller"]
+        awake --> assertion["IOKit display sleep assertion"]
+        awake --> macTimer["Idle timer while on"]
+        macTimer -->|"Idle and Accessibility permitted"| quartz["Quartz mouse events"]
+    end
+    subgraph win["Windows · C++"]
+        winUI["Win32 power button and tray menu"] --> loop["UI thread and message loop"]
+        loop --> power["SetThreadExecutionState"]
+        loop -->|"On and mouse activity selected"| winTimer["Idle timer"]
+        winTimer -->|"Idle and safe to click"| input["SendInput mouse events"]
+    end
+```
