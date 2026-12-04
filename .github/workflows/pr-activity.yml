@@ -1,0 +1,15 @@
+name: PR activity notification
+
+on:
+  pull_request:
+    types: [opened, reopened, edited, synchronize, ready_for_review, converted_to_draft, closed]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      # The publisher reads public PR metadata independently after this run completes.
+      - name: Signal a change in pull request activity
+        run: echo 'Pull request activity changed.'
