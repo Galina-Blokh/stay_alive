@@ -308,6 +308,9 @@ INT_PTR CALLBACK dialogProc(HWND window, UINT msg, WPARAM wParam, LPARAM lParam)
         if (sizedMonitor && monitor != sizedMonitor) sizeToMonitor(window, monitor);
         return FALSE; // Default processing delivers WM_SIZE.
     }
+    case WM_DISPLAYCHANGE:
+        if (sizedMonitor) sizeToMonitor(window, MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST));
+        return TRUE;
     case WM_DPICHANGED: {
         const RECT* proposed = reinterpret_cast<RECT*>(lParam);
         sizeToMonitor(window, MonitorFromRect(proposed, MONITOR_DEFAULTTONEAREST), proposed);
