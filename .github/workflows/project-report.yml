@@ -1,10 +1,14 @@
 name: Publish project report
 
 on:
-  pull_request_target:
-    types: [opened, reopened, edited, synchronize, ready_for_review, converted_to_draft, closed]
+  workflow_run:
+    workflows: ["PR activity notification"]
+    types: [completed]
   push:
     branches: [main]
+  # Catch up when GitHub defers or suppresses PR workflows (e.g. fork approval).
+  schedule:
+    - cron: '37 4 * * *'
   workflow_dispatch:
 
 permissions: {}
