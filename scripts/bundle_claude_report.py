@@ -1,6 +1,8 @@
 """Make a self-contained report suitable for publication as a Claude Artifact."""
 
 import base64
+from hashlib import sha256
+import os
 from pathlib import Path
 import re
 
@@ -35,5 +37,17 @@ def build_bundle(docs):
     return html
 
 
+def report_revision(report):
+    # Two deployments of identical data have different timestamps and Actions links.
+    stable_report = re.sub(r'<p id="pr-publication"[^>]*>.*?</p>', "", report, count=1)
+    return sha256(stable_report.encode("utf-8")).hexdigest()
+
+
 if __name__ == "__main__":
-    (DOCS / "claude-report.html").write_text(build_bundle(DOCS), encoding="utf-8")
+    report = build_bundle(DOCS)
+    digest = report_revision(report)
+    report = report.replace("</head>", f'<meta name="stay-alive-report-revision" content="{digest}">\n</head>', 1)
+    (DOCS / "claude-report.html").write_text(report, encoding="utf-8")
+    if output := os.environ.get("GITHUB_OUTPUT"):
+        with open(output, "a", encoding="utf-8") as stream:
+            stream.write(f"report_digest={digest}\n")
