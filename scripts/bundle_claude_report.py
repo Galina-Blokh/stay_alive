@@ -27,6 +27,9 @@ def build_bundle(docs):
     html = re.sub(r'src="plots/([\w-]+\.png)"', embed_plot, html)
     for filename in ("usage.csv", "delivery.json"):
         html = html.replace(f'href="{filename}" download', f'href="{PAGES}{filename}"')
+    html = html.replace("This section refreshes from GitHub when pull requests change.",
+                        'These figures were captured when this edition was published. '
+                        f'<a href="{PAGES}#live-pr-activity">See the latest PR activity</a>.')
     # Artifact previews are sandboxed. External links open their public destinations.
     html = html.replace('<a href="https://', '<a target="_blank" rel="noopener" href="https://')
     return html
