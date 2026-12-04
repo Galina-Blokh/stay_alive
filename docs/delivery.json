@@ -1,0 +1,363 @@
+{
+  "repository": "Galina-Blokh/stay_alive",
+  "revision": "da84cba81d2c6036c58451e8734a2c3ba9f9b985",
+  "delivery_cutoff_utc": "2026-12-04T10:41:17Z",
+  "usage_cutoff_utc": "2026-12-04T10:38:41Z",
+  "presentation_timezone": "Asia/Jerusalem",
+  "pull_requests": [
+    {
+      "number": 2,
+      "title": "Simulate mouse nudge and click so Teams stays green",
+      "html_url": "https://github.com/Galina-Blokh/stay_alive/pull/2",
+      "created_at": "2026-11-10T07:16:22Z",
+      "merged_at": "2026-11-10T07:38:56Z",
+      "closed_at": "2026-11-10T07:38:56Z",
+      "additions": 73,
+      "deletions": 3,
+      "changed_files": 2,
+      "commits": 6,
+      "author": "Galina-Blokh",
+      "merged_by": "Galina-Blokh",
+      "check_runs": 0,
+      "statuses": 0,
+      "reviews": []
+    },
+    {
+      "number": 3,
+      "title": "Keep Accessibility permission working across rebuilds",
+      "html_url": "https://github.com/Galina-Blokh/stay_alive/pull/3",
+      "created_at": "2026-11-11T19:30:56Z",
+      "merged_at": "2026-11-12T12:05:27Z",
+      "closed_at": "2026-11-12T12:05:27Z",
+      "additions": 71,
+      "deletions": 4,
+      "changed_files": 3,
+      "commits": 3,
+      "author": "Galina-Blokh",
+      "merged_by": "Galina-Blokh",
+      "check_runs": 0,
+      "statuses": 0,
+      "reviews": []
+    },
+    {
+      "number": 4,
+      "title": "Add a lightweight Windows version of Stay Alive",
+      "html_url": "https://github.com/Galina-Blokh/stay_alive/pull/4",
+      "created_at": "2026-12-04T09:45:04Z",
+      "merged_at": "2026-12-04T09:52:16Z",
+      "closed_at": "2026-12-04T09:52:16Z",
+      "additions": 769,
+      "deletions": 8,
+      "changed_files": 9,
+      "commits": 7,
+      "author": "Galina-Blokh",
+      "merged_by": "Galina-Blokh",
+      "check_runs": 0,
+      "statuses": 0,
+      "reviews": [
+        {
+          "author": "Galina-Blokh",
+          "state": "COMMENTED",
+          "url": "https://github.com/Galina-Blokh/stay_alive/pull/4#pullrequestreview-6186871730"
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Document the project structure, architecture, and build history",
+      "html_url": "https://github.com/Galina-Blokh/stay_alive/pull/5",
+      "created_at": "2026-12-04T10:06:18Z",
+      "merged_at": "2026-12-04T10:06:25Z",
+      "closed_at": "2026-12-04T10:06:25Z",
+      "additions": 121,
+      "deletions": 16,
+      "changed_files": 2,
+      "commits": 2,
+      "author": "Galina-Blokh",
+      "merged_by": "Galina-Blokh",
+      "check_runs": 0,
+      "statuses": 0,
+      "reviews": [
+        {
+          "author": "Galina-Blokh",
+          "state": "COMMENTED",
+          "url": "https://github.com/Galina-Blokh/stay_alive/pull/5#pullrequestreview-6187058720"
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Publish the Stay Alive project report and itemized usage ledger",
+      "html_url": "https://github.com/Galina-Blokh/stay_alive/pull/6",
+      "created_at": "2026-12-04T10:40:36Z",
+      "merged_at": "2026-12-04T10:40:42Z",
+      "closed_at": "2026-12-04T10:40:42Z",
+      "additions": 332,
+      "deletions": 1,
+      "changed_files": 6,
+      "commits": 1,
+      "author": "Galina-Blokh",
+      "merged_by": "Galina-Blokh",
+      "check_runs": 0,
+      "statuses": 0,
+      "reviews": [
+        {
+          "author": "Galina-Blokh",
+          "state": "COMMENTED",
+          "url": "https://github.com/Galina-Blokh/stay_alive/pull/6#pullrequestreview-6187515460"
+        }
+      ]
+    }
+  ],
+  "standalone_issues": [
+    {
+      "number": 1,
+      "title": "Simulate mouse activity so Teams stays green",
+      "html_url": "https://github.com/Galina-Blokh/stay_alive/issues/1",
+      "state": "closed",
+      "created_at": "2026-11-10T07:12:26Z",
+      "closed_at": "2026-11-10T07:38:57Z",
+      "comments": 0,
+      "author": "GalinaBlokh997",
+      "labels": []
+    }
+  ],
+  "actions_runs": [
+    {
+      "id": 47316476020,
+      "html_url": "https://github.com/Galina-Blokh/stay_alive/actions/runs/47316476020",
+      "name": "pages build and deployment",
+      "created_at": "2026-12-04T10:30:00Z",
+      "updated_at": "2026-12-04T10:30:41Z",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "head_sha": "faea38224375e0a6112bd8492dbd1a9b910ae537"
+    },
+    {
+      "id": 47318169685,
+      "html_url": "https://github.com/Galina-Blokh/stay_alive/actions/runs/47318169685",
+      "name": "pages build and deployment",
+      "created_at": "2026-12-04T10:40:45Z",
+      "updated_at": "2026-12-04T10:41:17Z",
+      "conclusion": "success",
+      "run_attempt": 1,
+      "head_sha": "da84cba81d2c6036c58451e8734a2c3ba9f9b985"
+    }
+  ],
+  "main_commits": [
+    {
+      "sha": "0eda940f238ab1bfc2781ff277fbf30b3594d0bd",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/0eda940f238ab1bfc2781ff277fbf30b3594d0bd",
+      "subject": "feat: Stay Alive app that keeps the Mac screen awake",
+      "authored_at": "2026-10-26T15:29:23Z",
+      "claude_coauthors": [
+        "Claude Opus 5.5"
+      ]
+    },
+    {
+      "sha": "caae69e8b51befb55d79e2df4b3ff4b8b0dfa211",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/caae69e8b51befb55d79e2df4b3ff4b8b0dfa211",
+      "subject": "docs: add README with installation and usage",
+      "authored_at": "2026-10-26T15:32:27Z",
+      "claude_coauthors": [
+        "Claude Opus 5.5"
+      ]
+    },
+    {
+      "sha": "36d55b4ebe88be20d8eaa8b207620502818a9e91",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/36d55b4ebe88be20d8eaa8b207620502818a9e91",
+      "subject": "feat: simulate mouse nudge and click so Teams stays green (#2)",
+      "authored_at": "2026-11-10T07:38:55Z",
+      "claude_coauthors": [
+        "Claude Sonnet 5.5"
+      ]
+    },
+    {
+      "sha": "6465f687d44795d55d7f2d98abf06cd00224e063",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/6465f687d44795d55d7f2d98abf06cd00224e063",
+      "subject": "fix: keep Accessibility permission working across rebuilds (#3)",
+      "authored_at": "2026-11-12T12:05:27Z",
+      "claude_coauthors": [
+        "Claude Opus 5.5"
+      ]
+    },
+    {
+      "sha": "5956a6b48751b99a3445f2f33671f1baf005d11e",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/5956a6b48751b99a3445f2f33671f1baf005d11e",
+      "subject": "Add a lightweight native Windows version of Stay Alive",
+      "authored_at": "2026-12-04T09:01:13Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "6db9a8f99aefa27c514be7b89205b61e98873f63",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/6db9a8f99aefa27c514be7b89205b61e98873f63",
+      "subject": "Handle tray recreation and add guarded release measurements",
+      "authored_at": "2026-12-04T09:12:48Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "593f6bdace42793ca4ec140b43eca3a4d210534b",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/593f6bdace42793ca4ec140b43eca3a4d210534b",
+      "subject": "Make the entire nine-square-centimeter window a power button",
+      "authored_at": "2026-12-04T09:19:09Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "5485082c19c94b16c562d79bbe54885a8ef05faa",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/5485082c19c94b16c562d79bbe54885a8ef05faa",
+      "subject": "Tighten power and input measurement checks",
+      "authored_at": "2026-12-04T09:22:27Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "6ddbf19dd901a6369c3305ae91c5765790301287",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/6ddbf19dd901a6369c3305ae91c5765790301287",
+      "subject": "Keep the button's physical size after a display mode change",
+      "authored_at": "2026-12-04T09:30:38Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "7306a48a579ca7b97319a44893a1beb96096f894",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/7306a48a579ca7b97319a44893a1beb96096f894",
+      "subject": "Measure tray toggles and filter test clicks in physical pixels",
+      "authored_at": "2026-12-04T09:34:08Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "0279b841983df4336169f2810d0a0e92cb139fde",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/0279b841983df4336169f2810d0a0e92cb139fde",
+      "subject": "Stabilize size at monitor seams and match hook pixel coordinates",
+      "authored_at": "2026-12-04T09:36:17Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "bc1e8f88bbf5a1cf322188be23044d9a845a8bde",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/bc1e8f88bbf5a1cf322188be23044d9a845a8bde",
+      "subject": "Merge pull request #4 from Galina-Blokh/windows-port",
+      "authored_at": "2026-12-04T09:52:15Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "b9dee0ad7b47d010fedae2b86bab63d1111dcd4b",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/b9dee0ad7b47d010fedae2b86bab63d1111dcd4b",
+      "subject": "Document the repository layout, architecture, and build history",
+      "authored_at": "2026-12-04T10:04:25Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "b0c66c63410ae1a62dbac98d996e922b720f1e95",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/b0c66c63410ae1a62dbac98d996e922b720f1e95",
+      "subject": "Clarify build steps and verification details from review",
+      "authored_at": "2026-12-04T10:07:18Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "faea38224375e0a6112bd8492dbd1a9b910ae537",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/faea38224375e0a6112bd8492dbd1a9b910ae537",
+      "subject": "Merge pull request #5 from Galina-Blokh/docs/project-overview",
+      "authored_at": "2026-12-04T10:06:24Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "ff308c8bbbc48d8aed2744f0c8934b887a2fc953",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/ff308c8bbbc48d8aed2744f0c8934b887a2fc953",
+      "subject": "Publish a read-only project report with itemized AI usage and prices",
+      "authored_at": "2026-12-04T10:39:38Z",
+      "claude_coauthors": []
+    },
+    {
+      "sha": "da84cba81d2c6036c58451e8734a2c3ba9f9b985",
+      "url": "https://github.com/Galina-Blokh/stay_alive/commit/da84cba81d2c6036c58451e8734a2c3ba9f9b985",
+      "subject": "Merge pull request #6 from Galina-Blokh/docs/public-project-report",
+      "authored_at": "2026-12-04T10:40:42Z",
+      "claude_coauthors": []
+    }
+  ],
+  "retrospective_preparation": {
+    "cutoff_utc": "2026-12-04T11:02:38Z",
+    "last_codex_sample": "2026-12-04T11:02:31.587Z",
+    "rows": [
+      {
+        "task": "Retrospective production",
+        "model": "GPT-6.2 Astra",
+        "uncached_input": 64493,
+        "cache_read": 8842624,
+        "cache_write": 0,
+        "output": 33810,
+        "usd_list_value": "5.4053936",
+        "basis": "Session counter differences"
+      },
+      {
+        "task": "Editorial planning",
+        "model": "Claude Opus 5.5",
+        "uncached_input": 4,
+        "cache_read": 10137,
+        "cache_write": 17325,
+        "output": 4623,
+        "usd_list_value": "0.2331034",
+        "basis": "Completed CLI result"
+      },
+      {
+        "task": "Reference web check",
+        "model": "Claude Opus 5.5",
+        "uncached_input": 4,
+        "cache_read": 7758,
+        "cache_write": 5768,
+        "output": 1255,
+        "usd_list_value": "0.0728116",
+        "basis": "Completed CLI result"
+      },
+      {
+        "task": "Reference web check",
+        "model": "Claude Haiku 5.5",
+        "uncached_input": 439,
+        "cache_read": 0,
+        "cache_write": 0,
+        "output": 489,
+        "usd_list_value": "0.0002884",
+        "basis": "Completed CLI result"
+      },
+      {
+        "task": "Artifact reader availability",
+        "model": "Claude Opus 5.5",
+        "uncached_input": 4,
+        "cache_read": 6107,
+        "cache_write": 3250,
+        "output": 1030,
+        "usd_list_value": "0.0478374",
+        "basis": "Completed CLI result"
+      },
+      {
+        "task": "Artifact reader retry",
+        "model": "Claude Opus 5.5",
+        "uncached_input": 2,
+        "cache_read": 3545,
+        "cache_write": 814,
+        "output": 821,
+        "usd_list_value": "0.023649",
+        "basis": "Completed CLI result"
+      },
+      {
+        "task": "Read the reference with the Artifact tool",
+        "model": "Claude Opus 5.5",
+        "uncached_input": 8,
+        "cache_read": 216388,
+        "cache_write": 35808,
+        "output": 1893,
+        "usd_list_value": "0.3676336",
+        "basis": "Calculated from distinct response records"
+      },
+      {
+        "task": "Independent retrospective review",
+        "model": "Claude Opus 5.5",
+        "uncached_input": 14,
+        "cache_read": 501703,
+        "cache_write": 47767,
+        "output": 14904,
+        "usd_list_value": "0.7806126",
+        "basis": "Calculated from distinct response records"
+      }
+    ],
+    "list_value_usd": "6.9313296"
+  }
+}
