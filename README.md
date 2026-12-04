@@ -4,8 +4,9 @@ Stay Alive is a lightweight native app for macOS and Windows that keeps your scr
 awake during presentations, calls, and downloads. Click the power button to turn it
 green and keep the display on. Click again to restore normal idle sleep.
 
-**[Read the public project report](https://galina-blokh.github.io/stay_alive/)** for
-the build history, contributors, AI usage and prices, and Windows resource measurements.
+**[Read the public project retrospective](https://galina-blokh.github.io/stay_alive/)** for
+delivery and backlog charts, every pull request and workflow run, architecture,
+release tests, contributor credits, lessons, and the itemized AI cost ledger.
 
 [Windows setup and usage](#windows-11-x64) · [macOS setup and usage](#macos-requirements) · [Folder structure](#folder-structure) · [Architecture](#architecture) · [Build report](docs/build-report.md)
 
@@ -158,8 +159,10 @@ stay_alive/
 ├── make_icon.swift               Draws the macOS app icon
 ├── docs/
 │   ├── build-report.md           Build history, design decisions, and verification results
+│   ├── delivery.json             Public GitHub records behind the retrospective
 │   ├── index.html                Public project report on GitHub Pages
 │   ├── report.css                Screen and print styles for the report
+│   ├── report.js                 Local chart, search, and theme controls
 │   └── usage.csv                 Project usage records and list-price calculations
 ├── windows/
 │   ├── StayAlive.cpp             Windows UI, tray, power request, and idle mouse handling

@@ -3,43 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How Stay Alive was built for macOS and Windows, with contributor credits, model usage, prices, and measurements from the Windows release.">
+  <meta name="description" content="A delivery retrospective for Stay Alive, from the first Mac build to the Windows release. Explore pull requests, cycle times, reviews, AI costs, and the underlying records.">
   <meta name="theme-color" content="#142e25">
   <title>Stay Alive · Project report</title>
   <link rel="stylesheet" href="report.css">
+  <script src="report.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to report</a>
-  <header class="mast">
-    <div class="wrap">
-      <a class="brand" href="#main"><span aria-hidden="true">⏻</span> Stay Alive</a>
-      <nav aria-label="Report sections">
-        <a href="#build">Build history</a><a href="#usage">AI usage &amp; prices</a><a href="#tests">Release tests</a>
-      </nav>
-    </div>
-  </header>
+  <header class="mast"><div class="wrap">
+    <a class="brand" href="#main"><span aria-hidden="true">⏻</span> Stay Alive</a>
+    <nav aria-label="Report navigation"><a href="#contents">Contents</a><a href="#usage">AI usage &amp; prices</a><a href="#appendix">Records</a><button id="theme" type="button" aria-pressed="false" hidden>Dark mode</button></nav>
+  </div></header>
   <main id="main">
     <div class="cover wrap">
-      <div class="cover-grid">
-        <div>
-          <p class="kicker">Engineering report · October–December 2026</p>
-          <h1>Stay Alive</h1>
-          <p class="lead">One button keeps a screen awake. On Windows, the whole window is the button. Here’s how a Mac utility became a two-platform app, and what it took to build and test it.</p>
-          <p class="meta">Project owner <strong>Galina Blokh</strong> · Report dated <time datetime="2026-12-04">4 December 2026</time></p>
-        </div>
-        <figure class="figure">
-          <div class="face" aria-hidden="true"></div>
-          <figcaption>Windows power button · active state</figcaption>
-        </figure>
-      </div>
-      <dl class="stats">
-        <div><dt>Windows release executable</dt><dd class="big">209.5 KiB</dd></div>
-        <div><dt>Button area at reported DPI</dt><dd class="big">&#8776; 9.02 cm²</dd></div>
-        <div><dt>AI cost to run the app</dt><dd class="big">$0</dd></div>
-      </dl>
+      <div class="cover-grid"><div>
+        <p class="kicker">Project retrospective · 26 October–4 December 2026</p><h1>Stay Alive</h1>
+        <p class="lead">A Mac power button became a two-platform utility in five merged pull requests. The largest delivered the Windows app. The longest-open change fixed a Mac permission that broke after every rebuild.</p>
+        <p class="meta">Owner <strong>Galina Blokh</strong> · Based on GitHub history, model usage records, and Windows release tests</p>
+      </div><figure class="figure"><div class="face" aria-hidden="true"></div><figcaption>Windows power button · active state</figcaption></figure></div>
+      <dl class="stats"><div><dt>Merged pull requests</dt><dd class="big">5 of 5</dd></div><div><dt>Median open-to-merge time</dt><dd class="big">7m 12s</dd></div><div><dt>Priced AI usage at cutoff</dt><dd class="big">$31.17</dd></div></dl>
     </div>
+    <div class="reading-layout"><nav class="contents wrap" id="contents" aria-label="Table of contents">
+      <div><h2>Executive</h2><a href="#headline">Findings and scope</a><a href="#delivery">Delivery by day</a><a href="#backlog">Issue backlog</a></div>
+      <div><h2>Engineering</h2><a href="#build">Build history</a><a href="#design">Architecture and usage</a><a href="#shape">Change size and cycle time</a><a href="#quality">Quality gates</a><a href="#tests">Release tests</a><a href="#team">Team working patterns</a><a href="#signature">AI signatures</a><a href="#usage">AI usage and prices</a></div>
+      <div><h2>Learning</h2><a href="#lessons">What caused rework</a><a href="#risks">Open questions</a><a href="#limits">Data quality</a><a href="#actions">Recommendations</a></div>
+      <div><h2>Appendix</h2><a href="#appendix">All pull requests</a><a href="#issues">All issues</a><a href="#ci">All workflow runs</a><a href="#sources">Sources and glossary</a></div>
+    </nav><div class="chapters">
+    <section class="section wrap" id="headline">
+      <p class="kicker">Executive</p><div class="section-head"><h2>What the project delivered</h2></div>
+      <p>Stay Alive gives someone on a call, presenting slides, or waiting for a download a single switch for keeping the screen awake. Windows also requests that the computer stay awake. Clicking again or quitting releases the request. The Windows executable occupies <strong>209.5 KiB</strong>. The default five-minute tray sample peaked at <strong>1.91 MiB</strong> of private memory after the first minute.</p>
+      <p>The first two Mac commits went directly onto the main branch. Three product pull requests then shipped idle input, stable Mac signing, and the Windows port. Two more documented the build and published its first report. One GitHub account opened and merged all five. The work also involved several AI models whose roles are visible in commit credits, review notes, and usage records.</p>
+      <h3>What the numbers cover</h3>
+      <p>The repository snapshot ends after the first public report deployed on 4 December at 12:41 in Jerusalem. It includes every pull request, standalone issue, and GitHub Actions run returned for that period, plus the 17 commits reachable on <code>main</code> at that revision. The financial ledger has its own earlier cutoff. Times below use the Asia/Jerusalem time zone. <a href="#sources">Evidence and definitions</a></p>
+    </section>
+    <section class="section wrap" id="delivery"><div class="section-head"><h2>Delivery by day</h2></div>
+      <p>October established the Mac app. The November changes connected it to idle input and fixed permissions on rebuild. On 4 December the team merged the port, its documentation, and the public report. At most one pull request was open at a time.</p>
+      <figure class="comparison" aria-labelledby="caption-daily-merges"><figcaption id="caption-daily-merges">Merged pull requests on each active date</figcaption><button type="button" aria-controls="daily-merges" aria-expanded="false" hidden>Show table</button><ul class="bars"><li><span>26 Oct</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:0.000%"></i></span><b>0</b></li>
+<li><span>10 Nov</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:33.333%"></i></span><b>1</b></li>
+<li><span>11 Nov</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:0.000%"></i></span><b>0</b></li>
+<li><span>12 Nov</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:33.333%"></i></span><b>1</b></li>
+<li><span>04 Dec</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:100.000%"></i></span><b>3</b></li></ul><div class="table-wrap" role="region" tabindex="0" aria-label="Merged pull requests on each active date"><table id="daily-merges"><caption>Merged pull requests on each active date</caption>
+<thead><tr>
+<th scope="col">Date</th>
+<th scope="col">Merged PRs</th>
+</tr></thead><tbody>
+<tr><th scope="row">26 Oct</th><td>0</td></tr>
+<tr><th scope="row">10 Nov</th><td>1</td></tr>
+<tr><th scope="row">11 Nov</th><td>0</td></tr>
+<tr><th scope="row">12 Nov</th><td>1</td></tr>
+<tr><th scope="row">04 Dec</th><td>3</td></tr>
+</tbody></table></div></figure>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Daily delivery record"><table id="t-daily"><caption>Daily delivery record</caption>
+<thead><tr>
+<th scope="col">Local date (2026)</th>
+<th scope="col">PRs opened</th>
+<th scope="col">PRs merged</th>
+<th scope="col">Cumulative merges</th>
+<th scope="col">Lines changed in merged PRs</th>
+<th scope="col">Main commits</th>
+</tr></thead><tbody>
+<tr><th scope="row">26 Oct</th><td>0</td><td>0</td><td>0</td><td>0</td><td>2</td></tr>
+<tr><th scope="row">10 Nov</th><td>1</td><td>1</td><td>1</td><td>76</td><td>1</td></tr>
+<tr><th scope="row">11 Nov</th><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">12 Nov</th><td>0</td><td>1</td><td>2</td><td>75</td><td>1</td></tr>
+<tr><th scope="row">04 Dec</th><td>3</td><td>3</td><td>5</td><td>1,247</td><td>13</td></tr>
+</tbody></table></div>
+      <p class="note">Dates shown had a commit, an issue event, or a pull request event. All other dates inside the reporting window had zero of those recorded events. Author timestamps place commits on the day shown.</p>
+    </section>
+    <section class="section wrap" id="backlog"><div class="section-head"><h2>What happened to the backlog</h2></div>
+      <p>There was one standalone issue. The account <strong>GalinaBlokh997</strong> reported that Microsoft Teams still showed Away while the Mac display stayed awake. Issue #1 opened at 09:12 on 10 November, taking the tracked backlog from zero to one. PR #2 merged at 09:38, and GitHub closed the issue a second later. The issue was open for <strong>26m 31s</strong>. <a href="https://github.com/Galina-Blokh/stay_alive/issues/1">Original issue and proposed behaviour</a></p>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Standalone issue backlog"><table id="t-standalone"><caption>Standalone issue backlog</caption>
+<thead><tr>
+<th scope="col">Point in time (Jerusalem)</th>
+<th scope="col">Event</th>
+<th scope="col">Open issues</th>
+</tr></thead><tbody>
+<tr><th scope="row">26 Oct · first commit</th><td>Project begins</td><td>0</td></tr>
+<tr><th scope="row">10 Nov 09:12:26</th><td>Issue #1 opens</td><td>1</td></tr>
+<tr><th scope="row">10 Nov 09:38:57</th><td>Issue #1 closes</td><td>0</td></tr>
+<tr><th scope="row">04 Dec 12:41:17</th><td>Delivery cutoff</td><td>0</td></tr>
+</tbody></table></div>
+      <p>No standalone issue remained open at the cutoff. The owner also specified requirements in conversation, including the Windows button size. GitHub contains no epic, milestone, or story breakdown for this issue, so the tracker alone cannot measure total demand or completion of every request.</p>
+    </section>
     <section class="section wrap" id="build" aria-labelledby="build-title">
-      <div class="section-head"><h2 id="build-title">How it was built</h2><a href="https://github.com/Galina-Blokh/stay_alive#architecture">Architecture diagram</a></div>
+      <p class="kicker">Engineering</p><div class="section-head"><h2 id="build-title">How it was built</h2><a href="https://github.com/Galina-Blokh/stay_alive#architecture">Architecture diagram</a></div>
       <ol class="timeline">
         <li><time datetime="2026-10-26">26 Oct 2026</time><div><strong>The first Mac button</strong>
           <p>Galina Blokh and Claude Opus 5.5 built a SwiftUI control that holds an IOKit display-sleep assertion while green. The build script packages and signs the app for local installation.</p>
@@ -58,6 +106,120 @@
           <a href="https://github.com/Galina-Blokh/stay_alive/pull/5">Documentation change</a></div></li>
       </ol>
     </section>
+    <section class="section wrap" id="design"><div class="section-head"><h2>From a click to an OS power request</h2></div>
+      <p>Both builds keep the current power request in one native process. Each platform owns its own UI, timer, and cleanup. There is no AI service in the installed app. A click on the power control makes zero model calls.</p>
+      <div class="flow">
+        <article><h3>macOS 13+ · Swift</h3><ol><li>The SwiftUI button calls the <code>Awake</code> controller.</li><li>IOKit grants a display-sleep assertion. The face turns green and the status reads “Screen stays on.”</li><li>Every 60 seconds a timer checks for at least 50 seconds of inactivity. With Accessibility permission, Quartz can nudge and click the pointer.</li><li>Switching off or quitting stops the timers and releases the assertion. Closing the window keeps the app available from the Dock.</li></ol></article>
+        <article><h3>Windows 11 x64 · C++17</h3><ol><li>The full-window button and tray menu send commands to the Win32 UI thread.</li><li><code>SetThreadExecutionState</code> requests system and display wakefulness. In default mode the thread waits for window messages.</li><li>Enabling idle mouse activity adds a one-minute timer. After idle and target checks, <code>SendInput</code> moves one pixel, returns, and clicks.</li><li>Hiding retains the current state in the tray. Turning off or quitting clears the power request.</li></ol></article>
+      </div>
+      <h3>Build and use</h3>
+      <p>On macOS, run <code>./build.sh</code> with the Xcode Command Line Tools installed. The script uses <code>swiftc</code>, generates the icon, signs the bundle, and installs it to <code>~/Applications/Stay Alive.app</code>. Open the app, click the power symbol, and grant Accessibility permission if you want idle clicks. Manual sleep and closing the lid still apply.</p>
+      <p>On Windows, install the x64 MSVC Build Tools and Windows SDK, then run <code>.\windows\build.ps1</code>. The resource compiler embeds the icons and manifest. MSVC links a static C++ runtime into <code>build/StayAlive.exe</code>. Click anywhere on the face, drag to move it, or right-click for the idle mouse setting. Park the pointer over a harmless target when idle clicks are enabled. The app respects manual sleep and organizational locking policies. <a href="https://github.com/Galina-Blokh/stay_alive/tree/da84cba">Repository layout and installation guide</a></p>
+    </section>
+    <section class="section wrap" id="shape"><div class="section-head"><h2>Change size and cycle time</h2></div>
+      <p>The five PR diffs contained <strong>1,366 additions and 32 deletions</strong>. The Windows port changed 777 lines across nine files, about 56% of all line changes. The median PR changed 137 lines, touched three files, and contained three commits. GitHub counts text edits and reports binary icons among the files. Documentation and test code are included.</p>
+      <figure class="comparison" aria-labelledby="caption-size-by-pr"><figcaption id="caption-size-by-pr">Lines changed in each merged pull request</figcaption><button type="button" aria-controls="size-by-pr" aria-expanded="false" hidden>Show table</button><ul class="bars"><li><span>#2 · Mac idle input</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:9.781%"></i></span><b>76</b></li>
+<li><span>#3 · Mac signing</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:9.653%"></i></span><b>75</b></li>
+<li><span>#4 · Windows port</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:100.000%"></i></span><b>777</b></li>
+<li><span>#5 · Build notes</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:17.632%"></i></span><b>137</b></li>
+<li><span>#6 · Public report</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:42.857%"></i></span><b>333</b></li></ul><div class="table-wrap" role="region" tabindex="0" aria-label="Lines changed in each merged pull request"><table id="size-by-pr"><caption>Lines changed in each merged pull request</caption>
+<thead><tr>
+<th scope="col">Pull request</th>
+<th scope="col">Additions + deletions</th>
+</tr></thead><tbody>
+<tr><th scope="row">#2 · Mac idle input</th><td>76</td></tr>
+<tr><th scope="row">#3 · Mac signing</th><td>75</td></tr>
+<tr><th scope="row">#4 · Windows port</th><td>777</td></tr>
+<tr><th scope="row">#5 · Build notes</th><td>137</td></tr>
+<tr><th scope="row">#6 · Public report</th><td>333</td></tr>
+</tbody></table></div></figure>
+      <h3>Which changes waited longest?</h3>
+      <p>The Mac signing fix stayed open overnight for <strong>16h 34m 31s</strong>. The Windows port merged in 7m 12s despite being the largest diff. Its first implementation commit preceded the PR by about 44 minutes. Two documentation PRs merged within seven seconds of opening. These intervals describe the public merge process. Planning, local development, and pre-push reviews used additional time.</p>
+      <figure class="comparison" aria-labelledby="caption-cycle-bands"><figcaption id="caption-cycle-bands">Time spent open before merge</figcaption><button type="button" aria-controls="cycle-bands" aria-expanded="false" hidden>Show table</button><ul class="bars"><li><span>Under one minute</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:100.000%"></i></span><b>2</b></li>
+<li><span>1 to under 10 min</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:50.000%"></i></span><b>1</b></li>
+<li><span>10 to under 60 min</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:50.000%"></i></span><b>1</b></li>
+<li><span>One hour or more</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:50.000%"></i></span><b>1</b></li></ul><div class="table-wrap" role="region" tabindex="0" aria-label="Time spent open before merge"><table id="cycle-bands"><caption>Time spent open before merge</caption>
+<thead><tr>
+<th scope="col">Cycle-time band</th>
+<th scope="col">PRs</th>
+</tr></thead><tbody>
+<tr><th scope="row">Under one minute</th><td>2</td></tr>
+<tr><th scope="row">1 to under 10 min</th><td>1</td></tr>
+<tr><th scope="row">10 to under 60 min</th><td>1</td></tr>
+<tr><th scope="row">One hour or more</th><td>1</td></tr>
+</tbody></table></div></figure>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Every PR ranked by open-to-merge time"><table id="t-every"><caption>Every PR ranked by open-to-merge time</caption>
+<thead><tr>
+<th scope="col">PR</th>
+<th scope="col">Change</th>
+<th scope="col">Cycle time</th>
+<th scope="col">Lines changed</th>
+<th scope="col">Files changed</th>
+</tr></thead><tbody>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/pull/3">#3</a></th><td>Keep Accessibility permission working across rebuilds</td><td>16h 34m 31s</td><td>75</td><td>3</td></tr>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/pull/2">#2</a></th><td>Simulate mouse nudge and click so Teams stays green</td><td>22m 34s</td><td>76</td><td>2</td></tr>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/pull/4">#4</a></th><td>Add a lightweight Windows version of Stay Alive</td><td>7m 12s</td><td>777</td><td>9</td></tr>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/pull/5">#5</a></th><td>Document the project structure, architecture, and build history</td><td>7s</td><td>137</td><td>2</td></tr>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/pull/6">#6</a></th><td>Publish the Stay Alive project report and itemized usage ledger</td><td>6s</td><td>333</td><td>6</td></tr>
+</tbody></table></div>
+      <p class="note">Cycle time runs from GitHub’s PR creation timestamp to its merge timestamp. All five merged. With one account and five observations, the data cannot establish a relationship between change size and review speed.</p>
+    </section>
+    <section class="section wrap" id="quality"><div class="section-head"><h2>What gated a merge</h2></div>
+      <p>Each of the five PR heads returned zero GitHub check runs and zero commit statuses. Review records for PRs #4, #5, and #6 contain Claude Code’s findings, posted as comments by the maintainer. GitHub records no formal approvals or change requests for these five PRs. All were self-merged by the same GitHub account.</p>
+      <p>For the Windows port, the team built the release locally, checked window and tray behaviour, measured both mouse modes, and asked Claude to inspect the implementation before pushing and again on the PR. The mixed-DPI and click-recording corrections appear in the commit history. Both GitHub Actions runs deployed the Pages source. Only the second contained the report homepage. <a href="https://github.com/Galina-Blokh/stay_alive/pull/4#pullrequestreview-6186871730">Windows review</a> · <a href="#ci">Workflow records</a></p>
+    </section>
+    <section class="section wrap" id="tests" aria-labelledby="tests-title">
+      <div class="section-head"><h2 id="tests-title">What the release measured</h2><a href="https://github.com/Galina-Blokh/stay_alive/blob/main/windows/tests/measure.py">Measurement script</a></div>
+      <p>The Windows 11 x64 release ran hidden in the notification area for five minutes per mode. The default mode holds a continuous Windows power request. Its UI thread waits for messages. Enabling idle mouse activity adds a one-minute timer while the power button is on.</p>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Windows measurements">
+        <table>
+          <caption>Windows tray measurements with keep-awake enabled</caption>
+          <thead><tr><th scope="col">Mouse activity</th><th scope="col" class="num">Peak private memory¹</th><th scope="col" class="num">CPU time</th><th scope="col" class="num">Average CPU²</th></tr></thead>
+          <tbody><tr><th scope="row">Off · default</th><td class="num">1.91 MiB</td><td class="num">0.000 s</td><td class="num">0.000%</td></tr>
+            <tr><th scope="row">On</th><td class="num">2.15 MiB</td><td class="num">0.281 s</td><td class="num">0.094%</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">¹ Peak after the first minute. ² Process CPU time divided by elapsed time, expressed as a share of one core. The default sample recorded zero measurable CPU time.</p>
+      <p>The full-window button and its bounds measured 286 × 285 pixels at a reported 242 × 241 DPI, equivalent to approximately <strong>9.02 cm²</strong> against the requested 6–10 cm².</p>
+      <div class="cols">
+        <div><h3>Size and controls</h3><p>The Windows executable occupied 214,528 bytes. All four corners toggled power. Tray reopening, second launch, and quit were exercised on the test PC.</p></div>
+        <div><h3>Power and idle input</h3><p>Windows reported display and system requests while enabled and returned to baseline after switch-off. The five-minute mouse-on sample saw zero clicks. A separate controlled idle test observed a press and release with the pointer back on its starting pixel.</p></div>
+      </div>
+      <p class="note">The Windows test PC had one monitor. Mixed-DPI crossings were simulated. Physical two-monitor dragging and comparable Mac resource measurements remain unverified. <a href="https://github.com/Galina-Blokh/stay_alive/blob/main/docs/build-report.md">Detailed build and test notes</a></p>
+    </section>
+    <section class="section wrap" id="team"><div class="section-head"><h2>Who did what</h2></div>
+      <p>GitHub attributes every PR opening and merge to <strong>Galina-Blokh</strong>, the account of project owner Galina Blokh. She set the behaviour, Windows size target, and resource and review requirements. A second account, <strong>GalinaBlokh997</strong>, opened the standalone issue. The public record establishes these account roles and leaves the number of distinct people uncertain.</p>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Contributor and tool roles"><table id="t-contributor"><caption>Contributor and tool roles</caption>
+<thead><tr>
+<th scope="col">Person, agent or model</th>
+<th scope="col">Project contribution</th>
+<th scope="col">Evidence</th>
+</tr></thead><tbody>
+<tr><th scope="row">Galina Blokh</th><td>Defined the product and requirements. Her GitHub account opened and merged all five PRs.</td><td>GitHub PR author and merger records</td></tr>
+<tr><th scope="row">GalinaBlokh997</th><td>Reported the Mac idle-presence issue and proposed the timer behaviour.</td><td>Author field on issue #1</td></tr>
+<tr><th scope="row">Claude Code · Claude Opus 5.5</th><td>Co-authored the initial Mac build, first guide, and signing fix. Reviewed the Windows plan and implementation at extra-high effort, then reviewed documentation.</td><td>Commit trailers, posted reviews, and session counters</td></tr>
+<tr><th scope="row">Claude Code · Claude Sonnet 5.5</th><td>Co-authored the Mac idle-input change.</td><td>PR #2 squash commit</td></tr>
+<tr><th scope="row">OpenAI Codex · GPT-6.2 Astra</th><td>Planned and implemented the Windows port, ran checks, and prepared release documentation and reporting.</td><td>Implementation history, review notes, and session counters</td></tr>
+<tr><th scope="row">Claude Haiku 5.5</th><td>Handled a helper call during the original public report reference check.</td><td>Claude Code per-model counters</td></tr>
+<tr><th scope="row">Codex automatic review</th><td>Recorded a separate automatic review. No standalone price was available.</td><td>Aggregate usage record</td></tr>
+</tbody></table></div>
+      <h3>When changes landed</h3>
+      <p>The main branch records four dates with authored commits. On 4 December, eight commit timestamps fall in the 11:00 hour and five in the 12:00 hour, Jerusalem time. The other four commits span three earlier dates. This describes activity in one repository. The intervals between commits do not establish anyone’s working hours.</p>
+      <h3 id="signature">What the Git history calls AI-assisted</h3>
+      <p>Four of the 17 commits on <code>main</code> carry a Claude co-author line. Three name Opus 5.5 and one names Sonnet 5.5. The other 13 were authored on 4 December without that trailer, including the Windows work whose Claude reviews are independently documented. Counting trailers alone would miss both Codex’s implementation and Claude’s review role.</p>
+      <figure class="comparison" aria-labelledby="caption-signature-breakdown"><figcaption id="caption-signature-breakdown">Claude co-author credits on main</figcaption><button type="button" aria-controls="signature-breakdown" aria-expanded="false" hidden>Show table</button><ul class="bars"><li><span>No Claude trailer</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:100.000%"></i></span><b>13</b></li>
+<li><span>Claude Opus 5.5</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:23.077%"></i></span><b>3</b></li>
+<li><span>Claude Sonnet 5.5</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:7.692%"></i></span><b>1</b></li></ul><div class="table-wrap" role="region" tabindex="0" aria-label="Claude co-author credits on main"><table id="signature-breakdown"><caption>Claude co-author credits on main</caption>
+<thead><tr>
+<th scope="col">Recorded trailer</th>
+<th scope="col">Main commits</th>
+</tr></thead><tbody>
+<tr><th scope="row">No Claude trailer</th><td>13</td></tr>
+<tr><th scope="row">Claude Opus 5.5</th><td>3</td></tr>
+<tr><th scope="row">Claude Sonnet 5.5</th><td>1</td></tr>
+</tbody></table></div></figure>
+      <p class="note">Six commit entries on PR #2 and three on PR #3 became one main-branch commit each through squash merges. The 19 commit entries across all PRs and the 17 commits reachable on main answer different questions. <a href="https://github.com/Galina-Blokh/stay_alive/commits/da84cba">Main-branch history at the cutoff</a></p>
+    </section>
     <section class="section cost" id="usage" aria-labelledby="usage-title">
       <div class="wrap">
         <div class="section-head"><h2 id="usage-title">AI usage &amp; prices</h2><a href="usage.csv" download>Download the usage ledger (CSV)</a></div>
@@ -74,7 +236,20 @@
             <div><dt>Claude Code · project setup</dt><dd>$0.47</dd><dd class="explain"><small>Opus 5.5 usage calculated from individual response records.</small></dd></div>
           </dl>
         </div>
-        <p class="note">Usage cutoff <strong>10:38:41 UTC, 4 December 2026</strong>. This edition includes its pre-push Claude review. Final corrections and deployment after the cutoff fall outside the snapshot. The earlier Mac work, an unpriced automatic review, and a partly recorded Windows review are described below. Totals use unrounded values.</p>
+        <p class="note">Usage cutoff <strong>10:38:41 UTC, 4 December 2026</strong>. The financial snapshot includes the original report’s pre-push Claude review. Final corrections and deployment after the cutoff fall outside the snapshot. The earlier Mac work, an unpriced automatic review, and a partly recorded Windows review are described below. Totals use unrounded values.</p>
+<figure class="comparison" aria-labelledby="caption-cost-by-task"><figcaption id="caption-cost-by-task">Priced work by purpose</figcaption><button type="button" aria-controls="cost-by-task" aria-expanded="false" hidden>Show table</button><ul class="bars"><li><span>Windows engineering</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:100.000%"></i></span><b>$21.89</b></li>
+<li><span>Public report</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:23.282%"></i></span><b>$5.10</b></li>
+<li><span>Release documentation</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:14.772%"></i></span><b>$3.23</b></li>
+<li><span>Session setup</span><span class="bar-track" aria-hidden="true"><i class="bar-fill" style="--share:4.320%"></i></span><b>$0.95</b></li></ul><div class="table-wrap" role="region" tabindex="0" aria-label="Priced work by purpose"><table id="cost-by-task"><caption>Priced work by purpose</caption>
+<thead><tr>
+<th scope="col">Work category</th>
+<th scope="col">List-price estimate</th>
+</tr></thead><tbody>
+<tr><th scope="row">Windows engineering</th><td>$21.89</td></tr>
+<tr><th scope="row">Public report</th><td>$5.10</td></tr>
+<tr><th scope="row">Release documentation</th><td>$3.23</td></tr>
+<tr><th scope="row">Session setup</th><td>$0.95</td></tr>
+</tbody></table></div></figure><p class="note">Rounded categories use the same ledger as the headline. Priced Windows work is about $28.18 per 1,000 changed lines using the 777-line diff in PR #4. This ratio includes planning, testing, and reviews. Historical Mac usage is missing, so a cross-platform cost comparison is unavailable.</p>
         <h3>Work by task and model</h3>
         <p>The priced Windows planning, implementation, and review rows account for <strong>$21.89</strong> of the estimate. Across all priced tasks, GPT-6.2 Astra recorded <strong>40,381,576 tokens</strong>, Claude Opus 5.5 recorded <strong>2,565,018</strong>, and Claude Haiku 5.5 recorded <strong>680</strong>.</p>
         <p>Input, cache reads, cache writes, and output are separate token counts. A cache read reuses earlier input. Output includes reasoning tokens where the provider reports them. Expand each group to see the individual tasks.</p>
@@ -139,7 +314,7 @@
         <h3>Gaps in the record</h3>
         <p>A Windows code and UI review ended before Claude Code returned final usage. Its surviving Opus 5.5 counters account for <strong>$1.74</strong> at list rates. Additional output is unknown. The separate Codex automatic review recorded <strong>106,070 tokens</strong> and has no published standalone rate. Both appear in the CSV outside the priced subtotal.</p>
         <p>The Git history names the Mac contributors. Token records for the October and November work and the separate December Claude planning review were unavailable. Human hours, compensation, hardware and energy costs, software license charges, and actual account payments are unknown.</p>
-        <h3>Model prices used in this edition</h3>
+        <h3>Model prices used in the usage snapshot</h3>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Model pricing table">
           <table>
             <caption>Standard API prices in USD per million tokens · 4 December 2026</caption>
@@ -153,29 +328,126 @@
           </table>
         </div>
         <p class="note">The Astra estimate assumes standard short-context pricing for every request. The Haiku call was in the up-to-100,000-token tier. The Sonnet row provides a price reference for the historical Mac contribution. All recorded Claude cache writes were one-hour writes. Multiply each token count by its corresponding rate, sum the products, and divide by one million. <a href="https://developers.openai.com/api/docs/pricing">OpenAI pricing</a> · <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic pricing</a></p>
+<h3>What it took to prepare this retrospective</h3><p>After the original report, the owner requested an analysis in the format of a workshop delivery report. From that request through 04 Dec 13:02:38 Jerusalem time, the available retrospective records add <strong>$6.93</strong> at list rates. This separate reporting cost covers reference retrieval, analysis, drafting, and the independent review through that cutoff. The $31.17 headline covers the earlier financial snapshot. Final proofing and deployment extend beyond these measurements.</p><details><summary>Retrospective preparation · tasks, models and usage</summary><div class="table-wrap" role="region" tabindex="0" aria-label="Retrospective preparation at list prices"><table id="edition-usage"><caption>Retrospective preparation at list prices</caption>
+<thead><tr>
+<th scope="col">Task</th>
+<th scope="col">Model</th>
+<th scope="col">Uncached input</th>
+<th scope="col">Cache reads</th>
+<th scope="col">Cache writes</th>
+<th scope="col">Output</th>
+<th scope="col">USD</th>
+</tr></thead><tbody>
+<tr><th scope="row">Retrospective production</th><td>GPT-6.2 Astra</td><td>64,493</td><td>8,842,624</td><td>0</td><td>33,810</td><td>$5.4053936</td></tr>
+<tr><th scope="row">Editorial planning</th><td>Claude Opus 5.5</td><td>4</td><td>10,137</td><td>17,325</td><td>4,623</td><td>$0.2331034</td></tr>
+<tr><th scope="row">Reference web check</th><td>Claude Opus 5.5</td><td>4</td><td>7,758</td><td>5,768</td><td>1,255</td><td>$0.0728116</td></tr>
+<tr><th scope="row">Reference web check</th><td>Claude Haiku 5.5</td><td>439</td><td>0</td><td>0</td><td>489</td><td>$0.0002884</td></tr>
+<tr><th scope="row">Artifact reader availability</th><td>Claude Opus 5.5</td><td>4</td><td>6,107</td><td>3,250</td><td>1,030</td><td>$0.0478374</td></tr>
+<tr><th scope="row">Artifact reader retry</th><td>Claude Opus 5.5</td><td>2</td><td>3,545</td><td>814</td><td>821</td><td>$0.023649</td></tr>
+<tr><th scope="row">Read the reference with the Artifact tool</th><td>Claude Opus 5.5</td><td>8</td><td>216,388</td><td>35,808</td><td>1,893</td><td>$0.3676336</td></tr>
+<tr><th scope="row">Independent retrospective review</th><td>Claude Opus 5.5</td><td>14</td><td>501,703</td><td>47,767</td><td>14,904</td><td>$0.7806126</td></tr>
+</tbody></table></div></details>
         <h3>Running the app and hosting the report</h3>
         <p>The installed app calls the operating system directly and makes zero AI requests. Swift and Apple frameworks build the Mac app. MSVC and the Windows SDK build the Windows executable. Python and psutil are used for Windows measurements. This static report is hosted on GitHub Pages, available free for public repositories. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages">GitHub Pages availability</a></p>
       </div>
     </section>
-    <section class="section wrap" id="tests" aria-labelledby="tests-title">
-      <div class="section-head"><h2 id="tests-title">What the release measured</h2><a href="https://github.com/Galina-Blokh/stay_alive/blob/main/windows/tests/measure.py">Measurement script</a></div>
-      <p>The Windows 11 x64 release ran hidden in the notification area for five minutes per mode. The default mode holds a continuous Windows power request. Its UI thread waits for messages. Enabling idle mouse activity adds a one-minute timer while the power button is on.</p>
-      <div class="table-wrap" role="region" tabindex="0" aria-label="Windows measurements">
-        <table>
-          <caption>Windows tray measurements with keep-awake enabled</caption>
-          <thead><tr><th scope="col">Mouse activity</th><th scope="col" class="num">Peak private memory¹</th><th scope="col" class="num">CPU time</th><th scope="col" class="num">Average CPU²</th></tr></thead>
-          <tbody><tr><th scope="row">Off · default</th><td class="num">1.91 MiB</td><td class="num">0.000 s</td><td class="num">0.000%</td></tr>
-            <tr><th scope="row">On</th><td class="num">2.15 MiB</td><td class="num">0.281 s</td><td class="num">0.094%</td></tr></tbody>
-        </table>
-      </div>
-      <p class="note">¹ Peak after the first minute. ² Process CPU time divided by elapsed time, expressed as a share of one core. The default sample recorded zero measurable CPU time.</p>
-      <div class="cols">
-        <div><h3>Size and controls</h3><p>The Windows executable occupied 214,528 bytes. At a reported 242 × 241 DPI the button measured 286 × 285 pixels. All four corners toggled power. Tray reopening, second launch, and quit were exercised on the test PC.</p></div>
-        <div><h3>Power and idle input</h3><p>Windows reported display and system requests while enabled and returned to baseline after switch-off. The five-minute mouse-on sample saw zero clicks. A separate controlled idle test observed a press and release with the pointer back on its starting pixel.</p></div>
-      </div>
-      <p class="note">The Windows test PC had one monitor. Mixed-DPI crossings were simulated. Physical two-monitor dragging and comparable Mac resource measurements remain unverified. <a href="https://github.com/Galina-Blokh/stay_alive/blob/main/docs/build-report.md">Detailed build and test notes</a></p>
+    <section class="section wrap" id="lessons"><p class="kicker">Learning</p><div class="section-head"><h2>Where the team had to revisit its design</h2></div>
+      <ol class="compact-list">
+        <li><strong>Keeping the display on solved only the first request.</strong> The issue reporter still saw an Away status in Teams. The new idle path checks recent input and modifier keys before producing a real click. Presence is controlled by the receiving app and its policies. <a href="https://github.com/Galina-Blokh/stay_alive/issues/1">Issue #1</a></li>
+        <li><strong>A valid permission can expire with a rebuild.</strong> The Mac Accessibility switch looked enabled while the rebuilt app still requested access. The build can now reuse a local signing identity, and the running app rechecks permission while its hint is visible. <a href="https://github.com/Galina-Blokh/stay_alive/pull/3">Signing fix</a></li>
+        <li><strong>A physical size requirement changes window handling.</strong> The first Windows dialog gave way to a 30 mm square whose whole face toggles power. Keeping its center fixed during DPI changes addressed resizing near a monitor boundary. Exact physical size depends on the density reported by the display. <a href="https://github.com/Galina-Blokh/stay_alive/commit/593f6bd">Full-window change</a> · <a href="https://github.com/Galina-Blokh/stay_alive/commit/0279b84">Monitor-seam correction</a></li>
+        <li><strong>The resource benchmark and the idle-input test answer different questions.</strong> Zero clicks during the five-minute mouse-on sample left the actual click path unproven. A separate controlled idle interval produced a press and release at the test target. The recorder also needed physical pixel coordinates at high DPI. <a href="https://github.com/Galina-Blokh/stay_alive/commit/7306a48">Recorder change</a> · <a href="https://github.com/Galina-Blokh/stay_alive/pull/4">Release verification</a></li>
+      </ol>
     </section>
+    <section class="section wrap" id="risks"><div class="section-head"><h2>Open questions</h2></div>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Outstanding evidence at the cutoff"><table id="t-outstanding"><caption>Outstanding evidence at the cutoff</caption>
+<thead><tr>
+<th scope="col">Question</th>
+<th scope="col">What is known</th>
+<th scope="col">What would resolve it</th>
+</tr></thead><tbody>
+<tr><th scope="row">Does physical size hold across two displays?</th><td>One monitor tested and a seam crossing simulated.</td><td>Measure actual two-monitor dragging in both directions.</td></tr>
+<tr><th scope="row">What does macOS consume while awake?</th><td>The source shows the assertion and timer behaviour. Comparable resource samples are absent.</td><td>Collect a repeatable Mac memory and CPU benchmark.</td></tr>
+<tr><th scope="row">What did the complete project cost?</th><td>Dated list rates and partial December usage are available.</td><td>Obtain Mac session records and account billing allocations.</td></tr>
+<tr><th scope="row">Does a particular communication app keep showing availability?</th><td>The issue records the request. Controlled Windows tests verified an input event.</td><td>Observe the target application under its actual account policies.</td></tr>
+</tbody></table></div>
+    </section>
+    <section class="section wrap" id="limits"><div class="section-head"><h2>How to interpret the evidence</h2></div>
+      <p>GitHub dates establish when a PR was open and when an account posted a review. They cannot establish hours of human labour or time spent in a coding session. A green Pages deployment establishes that the site deployed. Windows performance numbers come from two five-minute samples on one machine. The Mac implementation and reported permission bug are documented in source and PRs.</p>
+      <p>The model ledger converts recorded work to US dollars using dated list prices. Cached inputs, outputs, and uncached inputs carry different rates, and model tokenizers differ. Account invoices, subscription allocation, and complete historical Mac sessions were unavailable. A final Claude proof check after the ledger cutoff recorded a further <strong>$0.2235826</strong> in CLI list value. It is itemized in the original report review. This follow-up retrospective was also prepared after the delivery snapshot. <a href="https://github.com/Galina-Blokh/stay_alive/pull/6#pullrequestreview-6187515460">Post-cutoff proof check</a></p>
+    </section>
+    <section class="section wrap" id="actions"><div class="section-head"><h2>Recommendations for the next release</h2></div>
+      <ol class="compact-list"><li><strong>Test a real monitor crossing.</strong> Drag the enabled Windows button between displays with different physical densities in both directions. Record the reported density, pixel bounds, resulting area, and whether the window stays stable.</li>
+      <li><strong>Measure a Mac baseline.</strong> Record the machine, macOS version, awake state, permission state, elapsed time, CPU time, and memory metric. State how that memory metric relates to Windows private memory before comparing results.</li>
+      <li><strong>Keep the release evidence together.</strong> Attach aggregate session usage, model names, rate date, executable size, and test summaries to each release. A Windows build check can cover compilation on future PRs, with interactive checks reserved for a desktop session.</li></ol>
+      <p class="note">These are proposals arising from this review. They have no assigned owner or tracked completion date.</p>
+    </section>
+    <section class="section wrap" id="appendix"><p class="kicker">Appendix</p><div class="section-head"><h2>All five pull requests</h2><a href="delivery.json" download>Download delivery data (JSON)</a></div>
+      <div class="filter" hidden><label for="find-pr-register">Filter pull requests</label><input id="find-pr-register" type="search" aria-controls="pr-register"><output aria-live="polite">5 of 5 shown</output></div>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Pull requests"><table id="pr-register"><caption>Pull requests</caption>
+<thead><tr>
+<th scope="col">PR</th>
+<th scope="col">Title</th>
+<th scope="col">Opened by</th>
+<th scope="col">Opened (Jerusalem)</th>
+<th scope="col">Merged (Jerusalem)</th>
+<th scope="col">Lines + / −</th>
+<th scope="col">Files</th>
+<th scope="col">Commits</th>
+</tr></thead><tbody>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/pull/2">#2</a></th><td>Simulate mouse nudge and click so Teams stays green</td><td>Galina-Blokh</td><td>10 Nov 09:16:22</td><td>10 Nov 09:38:56</td><td>+73 / −3</td><td>2</td><td>6</td></tr>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/pull/3">#3</a></th><td>Keep Accessibility permission working across rebuilds</td><td>Galina-Blokh</td><td>11 Nov 21:30:56</td><td>12 Nov 14:05:27</td><td>+71 / −4</td><td>3</td><td>3</td></tr>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/pull/4">#4</a></th><td>Add a lightweight Windows version of Stay Alive</td><td>Galina-Blokh</td><td>04 Dec 11:45:04</td><td>04 Dec 11:52:16</td><td>+769 / −8</td><td>9</td><td>7</td></tr>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/pull/5">#5</a></th><td>Document the project structure, architecture, and build history</td><td>Galina-Blokh</td><td>04 Dec 12:06:18</td><td>04 Dec 12:06:25</td><td>+121 / −16</td><td>2</td><td>2</td></tr>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/pull/6">#6</a></th><td>Publish the Stay Alive project report and itemized usage ledger</td><td>Galina-Blokh</td><td>04 Dec 12:40:36</td><td>04 Dec 12:40:42</td><td>+332 / −1</td><td>6</td><td>1</td></tr>
+</tbody></table></div>
+      <h3 id="issues">All standalone issues</h3><div class="filter" hidden><label for="find-issue-register">Filter issues</label><input id="find-issue-register" type="search" aria-controls="issue-register"><output aria-live="polite">1 of 1 shown</output></div>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Issues"><table id="issue-register"><caption>Issues</caption>
+<thead><tr>
+<th scope="col">Issue</th>
+<th scope="col">Title</th>
+<th scope="col">Opened by</th>
+<th scope="col">State</th>
+<th scope="col">Opened</th>
+<th scope="col">Closed</th>
+<th scope="col">Comments</th>
+</tr></thead><tbody>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/issues/1">#1</a></th><td>Simulate mouse activity so Teams stays green</td><td>GalinaBlokh997</td><td>closed</td><td>10 Nov 09:12:26</td><td>10 Nov 09:38:57</td><td>0</td></tr>
+</tbody></table></div>
+      <h3 id="ci">All GitHub Actions runs</h3><div class="filter" hidden><label for="find-run-register">Filter workflow runs</label><input id="find-run-register" type="search" aria-controls="run-register"><output aria-live="polite">2 of 2 shown</output></div>
+<div class="table-wrap" role="region" tabindex="0" aria-label="Workflow runs"><table id="run-register"><caption>Workflow runs</caption>
+<thead><tr>
+<th scope="col">Run ID</th>
+<th scope="col">Workflow</th>
+<th scope="col">Commit</th>
+<th scope="col">Started (Jerusalem)</th>
+<th scope="col">Elapsed</th>
+<th scope="col">Result</th>
+<th scope="col">Attempt</th>
+</tr></thead><tbody>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/actions/runs/47316476020">47316476020</a></th><td>pages build and deployment</td><td><a href="https://github.com/Galina-Blokh/stay_alive/commit/faea38224375e0a6112bd8492dbd1a9b910ae537">faea382</a></td><td>04 Dec 12:30:00</td><td>41s</td><td>success</td><td>1</td></tr>
+<tr><th scope="row"><a href="https://github.com/Galina-Blokh/stay_alive/actions/runs/47318169685">47318169685</a></th><td>pages build and deployment</td><td><a href="https://github.com/Galina-Blokh/stay_alive/commit/da84cba81d2c6036c58451e8734a2c3ba9f9b985">da84cba</a></td><td>04 Dec 12:40:45</td><td>32s</td><td>success</td><td>1</td></tr>
+</tbody></table></div>
+      <p class="note">Both Pages runs succeeded on their first attempt. The earlier run deployed from the documentation commit before the report index landed. The later run deployed the first public report.</p>
+    </section>
+    <section class="section wrap" id="sources"><div class="section-head"><h2>Sources and glossary</h2></div>
+      <p>GitHub PRs, issues, workflow runs, and the pinned Git history supply delivery counts. The downloadable JSON contains the public record fields used in the tables. The CSV contains the shareable aggregate usage records. Provider rate cards and the original release evidence are linked beside their figures.</p>
+      <div class="refs"><a href="https://github.com/Galina-Blokh/stay_alive/tree/da84cba">Source snapshot</a><a href="https://github.com/Galina-Blokh/stay_alive/pulls?q=is%3Apr+is%3Aclosed">Pull requests</a><a href="https://github.com/Galina-Blokh/stay_alive/issues/1">Issue history</a><a href="https://github.com/Galina-Blokh/stay_alive/actions">Workflow history</a><a href="usage.csv" download>Token ledger (CSV)</a><a href="https://github.com/Galina-Blokh/stay_alive/blob/da84cba/docs/build-report.md">Build notes</a></div>
+      <div class="table-wrap" role="region" tabindex="0" aria-label="Terms used in this report"><table id="t-terms"><caption>Terms used in this report</caption>
+<thead><tr>
+<th scope="col">Term</th>
+<th scope="col">Meaning</th>
+</tr></thead><tbody>
+<tr><th scope="row">Pull request (PR)</th><td>A proposed change submitted to GitHub for review and merge.</td></tr>
+<tr><th scope="row">Cycle time</th><td>Wall-clock interval from opening a PR until GitHub records its merge.</td></tr>
+<tr><th scope="row">Lines changed</th><td>Additions plus deletions in a PR diff. Edits across PRs can count a line more than once.</td></tr>
+<tr><th scope="row">Private memory / MiB</th><td>Memory private to the measured Windows process. One MiB is 1,048,576 bytes.</td></tr>
+<tr><th scope="row">Co-author trailer</th><td>A credit line in a commit message. Its absence leaves AI involvement undetermined.</td></tr>
+<tr><th scope="row">Cache read / list value</th><td>Reused model input and its published unit rate. The estimate depends on token categories and recorded coverage.</td></tr>
+</tbody></table></div>
+    </section>
+    </div></div>
   </main>
-  <footer><div class="wrap"><span>Stay Alive · Public project report</span><a href="https://github.com/Galina-Blokh/stay_alive">Source, setup, and usage on GitHub</a></div></footer>
+  <footer><div class="wrap"><span>Stay Alive · Public project report</span><a href="#contents">Back to contents</a><a href="https://github.com/Galina-Blokh/stay_alive">Project repository</a></div></footer>
 </body>
 </html>
