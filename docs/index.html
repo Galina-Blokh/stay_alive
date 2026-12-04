@@ -13,7 +13,7 @@
   <a class="skip" href="#main">Skip to report</a>
   <header class="mast"><div class="wrap">
     <a class="brand" href="#main"><span aria-hidden="true">⏻</span> Stay Alive</a>
-    <nav aria-label="Report navigation"><a href="#contents">Contents</a><a href="#usage">AI usage &amp; prices</a><a href="#appendix">Records</a><button id="theme" type="button" aria-pressed="false" hidden>Dark mode</button></nav>
+    <nav aria-label="Report navigation"><a href="#plots">Plots</a><a href="#insights">Findings</a><a href="#contents">Contents</a><a href="#usage">AI usage &amp; prices</a><a href="#appendix">Records</a><button id="theme" type="button" aria-pressed="false" hidden>Dark mode</button></nav>
   </div></header>
   <main id="main">
     <div class="cover wrap">
@@ -21,11 +21,69 @@
         <p class="kicker">Project retrospective · 26 October–4 December 2026</p><h1>Stay Alive</h1>
         <p class="lead">A Mac power button became a two-platform utility in five merged pull requests. The largest delivered the Windows app. The longest-open change fixed a Mac permission that broke after every rebuild.</p>
         <p class="meta">Owner <strong>Galina Blokh</strong> · Based on GitHub history, model usage records, and Windows release tests</p>
-      </div><figure class="figure"><div class="face" aria-hidden="true"></div><figcaption>Windows power button · active state</figcaption></figure></div>
+      </div>
+      <figure class="report-plot cover-plot" id="plot-delivery">
+        <img src="plots/delivery.png" width="1060" height="630" alt="Cumulative merges rose from zero on 26 October to one on 10 November, two on 12 November, and five on 4 December.">
+        <figcaption>Three of the five PRs merged on 4 December. <a href="#t-daily">Daily counts</a></figcaption>
+      </figure></div>
       <dl class="stats"><div><dt>Merged pull requests</dt><dd class="big">5 of 5</dd></div><div><dt>Median open-to-merge time</dt><dd class="big">7m 12s</dd></div><div><dt>Priced AI usage at cutoff</dt><dd class="big">$31.17</dd></div></dl>
     </div>
+    <section class="plot-gallery wrap" id="plots" aria-labelledby="plots-title">
+      <div class="section-head"><h2 id="plots-title">Project plots</h2><a href="#plot-delivery">Cumulative delivery timeline</a></div>
+      <div class="plot-grid">
+        <figure class="report-plot" id="plot-backlog">
+          <img src="plots/backlog.png" width="1060" height="630" loading="lazy" alt="The sole issue opened at 09:12:26 and closed at 09:38:57 on 10 November 2026, Jerusalem time. Open issues went from zero to one and back to zero.">
+          <figcaption>The idle-input issue was open for 26 minutes and 31 seconds. <a href="#backlog">Backlog record</a></figcaption>
+        </figure>
+        <figure class="report-plot" id="plot-cycle">
+          <img src="plots/cycle.png" width="1060" height="730" loading="lazy" alt="On a logarithmic time scale, PR #3 stayed open for 16 hours 34 minutes 31 seconds. PRs #2, #4, #5, and #6 took 22 minutes 34 seconds, 7 minutes 12 seconds, 7 seconds, and 6 seconds respectively.">
+          <figcaption>The Mac signing fix stayed open overnight. The shortest two PRs documented work already done. <a href="#shape">PR cycle times</a></figcaption>
+        </figure>
+        <figure class="report-plot" id="plot-change-size">
+          <img src="plots/pr-size-cycle.png" width="1060" height="730" loading="lazy" alt="Scatter plot of five PRs. The 75-line signing fix had the longest open-to-merge time. The largest diff, the 777-line Windows port, merged in 7 minutes 12 seconds.">
+          <figcaption>The two smallest diffs changed 75 and 76 lines, yet had very different merge times. <a href="#shape">Change sizes and timing</a></figcaption>
+        </figure>
+        <figure class="report-plot" id="plot-pr-scope">
+          <img src="plots/pr-scope.png" width="1060" height="680" loading="lazy" alt="Grouped bars show files changed and commits for each pull request. PR #2 had 2 files and 6 commits, #3 had 3 and 3, #4 had 9 and 7, #5 had 2 and 2, and #6 had 6 and 1.">
+          <figcaption>The Windows port touched nine files across seven commits. The first public report touched six files in a single commit. <a href="#appendix">Per-PR records</a></figcaption>
+        </figure>
+        <figure class="report-plot" id="plot-commits">
+          <img src="plots/commit-activity.png" width="1007" height="579" loading="lazy" alt="Commit counts by Jerusalem hour: 26 October, two at 17:00. 10 November, one at 09:00. 12 November, one at 14:00. 4 December, eight at 11:00 and five at 12:00. Hours refer to hour-long bins.">
+          <figcaption>Thirteen of the 17 main-branch commits have author timestamps in two hours on 4 December. <a href="#team">Team working patterns</a></figcaption>
+        </figure>
+        <figure class="report-plot" id="plot-cost">
+          <img src="plots/ai-cost.png" width="1008" height="756" loading="lazy" alt="At list rates, Windows engineering accounts for $21.89, the original public report $5.10, release documentation $3.23, and session setup $0.95.">
+          <figcaption>Windows engineering accounts for about 70% of the original $31.17 list-price snapshot. <a href="#caption-cost-by-task">Cost breakdown</a></figcaption>
+        </figure>
+        <figure class="report-plot" id="plot-cost-share">
+          <img src="plots/cost-share.png" width="1008" height="934" loading="lazy" alt="Donut chart of the $31.17 list-price estimate. Cache reads account for $16.40, generated output $9.71, cache writes $3.35, and uncached input $1.71.">
+          <figcaption>Cache reads accounted for 52.6% of the estimate. Output was the second-largest component at 31.2%. <a href="#usage">Token counts and unit prices</a></figcaption>
+        </figure>
+        <figure class="report-plot" id="plot-tokens">
+          <img src="plots/model-usage.png" width="1008" height="766" loading="lazy" alt="Cache reads made up about 99% of GPT-6.2 Astra’s 40,381,576 priced tokens and 75% of Claude Opus 5.5’s 2,565,018. The 680 Claude Haiku 5.5 tokens were 53% uncached input and 47% output.">
+          <figcaption>Each bar shows the mix within one model’s priced records. Model tokenizers and unit prices differ. <a href="#usage">Token ledger and rates</a></figcaption>
+        </figure>
+        <figure class="report-plot" id="plot-resources">
+          <img src="plots/windows-resources.png" width="1008" height="903" loading="lazy" alt="Five minutes per Windows tray mode. Mouse activity off and on used 1.91 and 2.15 MiB peak private memory after the first minute, and 0.000 and 0.281 seconds of measured process CPU time.">
+          <figcaption>Enabling idle mouse activity added 0.24 MiB to measured peak private memory on the test PC. Each mode ran for five minutes. <a href="#tests">Benchmark method and results</a></figcaption>
+        </figure>
+        <figure class="report-plot" id="plot-deployments">
+          <img src="plots/pages-runs.png" width="1060" height="660" loading="lazy" alt="On 4 December the Pages run starting at 12:30 Jerusalem time took 41 seconds. The second started at 12:40:45, took 32 seconds, and deployed the report homepage.">
+          <figcaption>Both website deployments succeeded on the first attempt. The second published the report homepage. <a href="#ci">Workflow runs</a></figcaption>
+        </figure>
+      </div>
+    </section>
+    <section class="wrap plot-findings" id="insights" aria-labelledby="insights-title">
+      <div class="section-head"><h2 id="insights-title">What the plots reveal</h2></div>
+      <div class="cols">
+        <div><h3>One overnight fix dominates the average</h3><p>The Mac signing fix changed 75 lines and accounted for 97.1% of the time the five PRs spent open. It pulled the mean up to 3h 24m 54s. The median was 7m 12s. <a href="#plot-change-size">Size versus merge time</a></p></div>
+        <div><h3>The Windows work began before its PR clock</h3><p>All seven Windows implementation commits have author timestamps before PR #4 opened. The last was 8m 47s before opening. Its seven-minute merge time captures only the final part of delivery. <a href="#appendix">PR and commit records</a></p></div>
+        <div><h3>A small share of tokens explains nearly a third of the cost</h3><p>Across the priced rows, 349,374 output tokens made up 0.81% of the recorded token count and 31.2% of the list-price estimate. Each model has its own tokenizer and unit rates. <a href="#plot-cost-share">Cost by billing component</a></p></div>
+        <div><h3>Optional mouse activity had a measurable cost</h3><p>On the test PC, enabling idle mouse activity raised peak private memory after warm-up from 1.91 to 2.15 MiB, about 13%. The process used 0.281 CPU seconds over five minutes, equivalent to 0.094% of one core on average. Each mode was sampled once. <a href="#plot-resources">Windows measurements</a></p></div>
+      </div>
+    </section>
     <div class="reading-layout"><nav class="contents wrap" id="contents" aria-label="Table of contents">
-      <div><h2>Executive</h2><a href="#headline">Findings and scope</a><a href="#delivery">Delivery by day</a><a href="#backlog">Issue backlog</a></div>
+      <div><h2>Executive</h2><a href="#plots">Project plots</a><a href="#insights">What the plots reveal</a><a href="#headline">Findings and scope</a><a href="#delivery">Delivery by day</a><a href="#backlog">Issue backlog</a></div>
       <div><h2>Engineering</h2><a href="#build">Build history</a><a href="#design">Architecture and usage</a><a href="#shape">Change size and cycle time</a><a href="#quality">Quality gates</a><a href="#tests">Release tests</a><a href="#team">Team working patterns</a><a href="#signature">AI signatures</a><a href="#usage">AI usage and prices</a></div>
       <div><h2>Learning</h2><a href="#lessons">What caused rework</a><a href="#risks">Open questions</a><a href="#limits">Data quality</a><a href="#actions">Recommendations</a></div>
       <div><h2>Appendix</h2><a href="#appendix">All pull requests</a><a href="#issues">All issues</a><a href="#ci">All workflow runs</a><a href="#sources">Sources and glossary</a></div>
@@ -108,6 +166,7 @@
     </section>
     <section class="section wrap" id="design"><div class="section-head"><h2>From a click to an OS power request</h2></div>
       <p>Both builds keep the current power request in one native process. Each platform owns its own UI, timer, and cleanup. There is no AI service in the installed app. A click on the power control makes zero model calls.</p>
+      <figure class="figure button-example"><div class="face" aria-hidden="true"></div><figcaption>Windows power button · active state</figcaption></figure>
       <div class="flow">
         <article><h3>macOS 13+ · Swift</h3><ol><li>The SwiftUI button calls the <code>Awake</code> controller.</li><li>IOKit grants a display-sleep assertion. The face turns green and the status reads “Screen stays on.”</li><li>Every 60 seconds a timer checks for at least 50 seconds of inactivity. With Accessibility permission, Quartz can nudge and click the pointer.</li><li>Switching off or quitting stops the timers and releases the assertion. Closing the window keeps the app available from the Dock.</li></ol></article>
         <article><h3>Windows 11 x64 · C++17</h3><ol><li>The full-window button and tray menu send commands to the Win32 UI thread.</li><li><code>SetThreadExecutionState</code> requests system and display wakefulness. In default mode the thread waits for window messages.</li><li>Enabling idle mouse activity adds a one-minute timer. After idle and target checks, <code>SendInput</code> moves one pixel, returns, and clicks.</li><li>Hiding retains the current state in the tray. Turning off or quitting clears the power request.</li></ol></article>
